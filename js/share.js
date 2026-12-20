@@ -1,0 +1,20 @@
+const QuestShare = (() => {
+  function rounded(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return}ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+  function draw(result,nickname,track){
+    const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
+    const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,"#002B5B");g.addColorStop(1,"#1A5F7A");x.fillStyle=g;x.fillRect(0,0,1080,1920);
+    x.fillStyle="#D4AF37";x.beginPath();x.arc(930,170,115,0,Math.PI*2);x.fill();x.fillStyle="rgba(255,255,255,.07)";x.beginPath();x.arc(90,1750,280,0,Math.PI*2);x.fill();
+    x.fillStyle="#fff";x.font="800 34px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText("UNDIP  /  MAJOR QUEST",78,112);x.fillStyle="#dbeafe";x.font="600 28px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText("HASIL PERJALANAN · "+track.toUpperCase(),78,196);
+    x.fillStyle="#fff";x.font="700 50px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText("Hai, "+nickname+"!",78,350);x.fillStyle="#D4AF37";x.font="900 146px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText(result.matchPercent+"%",72,550);x.fillStyle="#e6eef7";x.font="700 27px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText("KECOCOKAN",82,602);
+    x.fillStyle="#fff";rounded(x,58,690,964,950,38);x.fill();x.fillStyle="#1A5F7A";x.font="800 28px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText(result.top.faculty.toUpperCase(),104,780);
+    x.fillStyle="#002B5B";x.font="900 66px 'Plus Jakarta Sans',system-ui,sans-serif";const lines=wrap(x,result.top.name,860);lines.forEach((line,i)=>x.fillText(line,104,895+i*78));let y=895+(lines.length-1)*78+72;
+    x.fillStyle="#1A5F7A";x.font="700 31px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText(result.top.personaTitle,104,y);y+=64;x.fillStyle="#334155";x.font="400 27px 'Plus Jakarta Sans',system-ui,sans-serif";wrap(x,result.top.reasonTemplate,860).slice(0,4).forEach(line=>{x.fillText(line,104,y);y+=43});y+=44;
+    x.fillStyle="#002B5B";x.font="800 28px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText("STARTER PACK",104,y);y+=58;x.fillStyle="#475569";x.font="500 25px 'Plus Jakarta Sans',system-ui,sans-serif";result.top.starterPack.slice(0,4).forEach(v=>{x.fillText("✦  "+v,104,y);y+=42});
+    x.fillStyle="#D4AF37";x.font="700 25px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText("LEVEL UP, ANAK UNDIP!",78,1740);x.fillStyle="#fff";x.font="500 23px 'Plus Jakarta Sans',system-ui,sans-serif";x.fillText(window.location.host,78,1815);
+    return c;
+  }
+  function wrap(ctx,text,width){const words=text.split(" "),out=[];let line="";for(const word of words){const next=line?line+" "+word:word;if(ctx.measureText(next).width>width&&line){out.push(line);line=word}else line=next}if(line)out.push(line);return out}
+  async function save(...args){try{await document.fonts.ready}catch(_){}const c=draw(...args);c.toBlob(b=>{const u=URL.createObjectURL(b),a=document.createElement("a");a.download="undip-major-quest.png";a.href=u;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)},"image/png")}
+  async function share(result,nickname,track){try{await document.fonts.ready}catch(_){}const url=window.location.href;if(navigator.share){try{const blob=await new Promise(r=>draw(result,nickname,track).toBlob(r,"image/png"));const file=new File([blob],"undip-major-quest.png",{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:"Hasil UNDIP Major Quest",text:`Aku cocok dengan ${result.top.name}! ${url}`,files:[file]});return}}catch(e){if(e.name==="AbortError")return}try{await navigator.share({title:"Hasil UNDIP Major Quest",text:`Aku cocok dengan ${result.top.name}!`,url});return}catch(e){if(e.name==="AbortError")return}}try{await navigator.clipboard.writeText(url);alert("Link quest disalin!")}catch(_){prompt("Salin link ini:",url)}}
+  return {save,share,draw};
+})();
