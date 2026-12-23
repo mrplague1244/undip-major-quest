@@ -11,6 +11,7 @@ import { saveShareCard, shareResult } from "./share.js";
 
 const $ = id => document.getElementById(id);
 const HISTORY_KEY = "undip_quest_history_v2";
+const HISTORY_LIMIT = 10;
 const params = new URLSearchParams(window.location.search);
 const isBoothMode = params.get("mode") === "booth";
 
@@ -22,6 +23,7 @@ let lastResult = null;
 let primaryResult = null;
 let toastTimer = null;
 let revealTimer = null;
+let prevScreen = "home";
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -71,11 +73,76 @@ function saveHistory(entry) {
   const h = readHistory();
   h.unshift(entry);
   try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 5)));
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, HISTORY_LIMIT)));
   } catch (_) {}
+  updateHistoryBadge();
+}
+
+function updateHistoryBadge() {
+  const btn = $("historyBtn");
+  const dot = $("historyCount");
+  if (!btn || !dot) return;
+  if (isBoothMode) {
+    btn.hidden = true;
+    return;
+  }
+  btn.hidden = false;
+  const count = readHistory().length;
+  dot.textContent = String(count);
+  dot.hidden = count === 0;
+}
+
+function resolveMajorId(entry) {
+  if (entry.id && MAJORS.some(m => m.id === entry.id)) return entry.id;
+  const found = MAJORS.find(m => m.name === entry.major);
+  return found ? found.id : null;
+}
+
+function openHistoryEntry(entry) {
+  const majorId = resolveMajorId(entry);
+  if (!majorId) {
+    showToast("Data jurusan ini tidak ditemukan.");
+    return;
+  }
+  const entryTrack = entry.track || "SNBP";
+  const entryScope = entry.scope || "all";
+  const rebuilt = buildResultFromId(majorId, {
+    matchPercent: Number(entry.percent) || 88,
+    track: entryTrack,
+    scope: entryScope,
+    userVector: entry.userVector || null
+  });
+  if (!rebuilt) return;
+  nickname = entry.nickname || "Diponegoro Muda";
+  track = entryTrack;
+  scope = entryScope;
+  primaryResult = rebuilt;
+  displayResult(rebuilt, { celebrate: false });
+}
+
+function deleteHistoryAt(index) {
+  const h = readHistory();
+  if (index < 0 || index >= h.length) return;
+  h.splice(index, 1);
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(h));
+  } catch (_) {}
+  renderHistory();
+  renderHistoryScreen();
+  showToast("Riwayat dihapus.");
+}
+
+function clearAllHistory() {
+  try {
+    localStorage.removeItem(HISTORY_KEY);
+  } catch (_) {}
+  renderHistory();
+  renderHistoryScreen();
+  showToast("Semua riwayat dihapus.");
 }
 
 function renderHistory() {
+  updateHistoryBadge();
   if (isBoothMode) {
     $("history").innerHTML = "";
     return;
@@ -85,27 +152,77 @@ function renderHistory() {
     $("history").innerHTML = "";
     return;
   }
+  const preview = h.slice(0, 3);
   $("history").innerHTML = `
     <div class="history-head">
       <strong>Quest terakhirmu</strong>
-      <button id="clearHistoryBtn" class="clear-btn" type="button">Hapus</button>
+      <button id="viewAllHistoryBtn" class="clear-btn" type="button">Lihat semua (${h.length}) →</button>
     </div>
-    ${h.slice(0, 5).map(v => `
-      <div class="history-row">
+    ${preview.map((v, i) => `
+      <button type="button" class="history-row" data-idx="${i}">
         <span>${escapeHtml(v.major)} · <b>${v.percent}%</b></span>
         <small>${escapeHtml(v.date)}</small>
-      </div>
+      </button>
     `).join("")}
   `;
-  const clearBtn = $("clearHistoryBtn");
-  if (clearBtn) {
-    clearBtn.onclick = () => {
-      try {
-        localStorage.removeItem(HISTORY_KEY);
-      } catch (_) {}
-      renderHistory();
+  $("viewAllHistoryBtn").onclick = () => {
+    AudioFX.click();
+    openHistoryScreen("home");
+  };
+  $("history").querySelectorAll(".history-row").forEach(btn => {
+    btn.onclick = () => {
+      AudioFX.click();
+      openHistoryEntry(h[Number(btn.dataset.idx)]);
     };
+  });
+}
+
+function renderHistoryScreen() {
+  const h = readHistory();
+  $("historySummary").textContent = `${h.length} hasil tersimpan`;
+  $("clearAllHistoryBtn").hidden = h.length === 0;
+  $("historyEmpty").hidden = h.length > 0;
+  if (!h.length) {
+    $("historyList").innerHTML = "";
+    return;
   }
+  $("historyList").innerHTML = h.map((v, i) => {
+    const meta = [v.nickname, v.track, v.date + (v.time ? ` · ${v.time}` : "")]
+      .filter(Boolean)
+      .join(" · ");
+    return `
+      <div class="history-item">
+        <button type="button" class="history-open" data-idx="${i}">
+          <div class="history-info">
+            <strong>${escapeHtml(v.major)}</strong>
+            <span class="history-meta">${escapeHtml(meta)}</span>
+          </div>
+          <span class="history-score">${v.percent}%</span>
+        </button>
+        <button type="button" class="history-del" data-del="${i}" aria-label="Hapus riwayat ${escapeHtml(v.major)}">×</button>
+      </div>
+    `;
+  }).join("");
+
+  $("historyList").querySelectorAll(".history-open").forEach(btn => {
+    btn.onclick = () => {
+      AudioFX.click();
+      openHistoryEntry(h[Number(btn.dataset.idx)]);
+    };
+  });
+  $("historyList").querySelectorAll(".history-del").forEach(btn => {
+    btn.onclick = () => {
+      AudioFX.click();
+      deleteHistoryAt(Number(btn.dataset.del));
+    };
+  });
+}
+
+function openHistoryScreen(from = null) {
+  const active = document.querySelector(".screen.active");
+  prevScreen = from || (active && active.id !== "historyScreen" && active.id !== "reveal" ? active.id : "home");
+  renderHistoryScreen();
+  show("historyScreen");
 }
 
 function seededShuffle(list, seed) {
@@ -169,9 +286,18 @@ function renderQuizResult() {
   primaryResult = r;
   lastResult = r;
   saveHistory({
+    id: r.top.id,
     major: r.top.name,
+    faculty: r.top.faculty,
+    personaTitle: r.top.personaTitle,
     percent: r.matchPercent,
-    date: new Date().toLocaleDateString("id-ID")
+    track,
+    scope,
+    nickname,
+    date: new Date().toLocaleDateString("id-ID"),
+    time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
+    userVector: r.userVector,
+    ts: Date.now()
   });
 
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) {
@@ -466,6 +592,23 @@ function bindEvents() {
     e.preventDefault();
     resetToHome();
   };
+  $("historyBtn").onclick = () => {
+    AudioFX.click();
+    openHistoryScreen();
+  };
+  $("historyBackBtn").onclick = () => {
+    AudioFX.click();
+    show(prevScreen || "home");
+    if ((prevScreen || "home") === "home") renderHistory();
+  };
+  $("historyStartBtn").onclick = () => {
+    AudioFX.click();
+    show("setup");
+  };
+  $("clearAllHistoryBtn").onclick = () => {
+    AudioFX.click();
+    clearAllHistory();
+  };
   $("introBtn").onclick = () => {
     AudioFX.click();
     show("setup");
@@ -552,9 +695,11 @@ function init() {
     document.body.classList.add("booth-mode");
     $("boothBadge").hidden = false;
     $("boothBar").hidden = false;
+    $("historyBtn").hidden = true;
   }
 
   bindEvents();
+  updateHistoryBadge();
 
   const sharedId = params.get("r");
   if (sharedId) {
