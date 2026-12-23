@@ -1,4 +1,11 @@
-import { QuestEngine, buildResultFromId } from "./engine.js";
+import {
+  QuestEngine,
+  buildResultFromId,
+  compareMajors,
+  getTrackChecklist,
+  matchMajor,
+  MAJORS
+} from "./engine.js";
 import { AudioFX } from "./audio.js";
 import { saveShareCard, shareResult } from "./share.js";
 
@@ -14,6 +21,7 @@ let nickname = "Diponegoro Muda";
 let lastResult = null;
 let primaryResult = null;
 let toastTimer = null;
+let revealTimer = null;
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -165,7 +173,23 @@ function renderQuizResult() {
     percent: r.matchPercent,
     date: new Date().toLocaleDateString("id-ID")
   });
-  displayResult(r, { celebrate: true });
+
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) {
+    displayResult(r, { celebrate: true });
+    return;
+  }
+
+  $("revealTitle").innerHTML = "Memindai <em>minatmu…</em>";
+  $("revealSub").textContent = "Mencocokkan 10 dimensi minat dengan 54 prodi S1 UNDIP.";
+  show("reveal");
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(() => {
+    $("revealTitle").innerHTML = "Hampir <em>ketemu!</em>";
+    $("revealSub").textContent = "Menyiapkan jurusan & persona yang paling cocok buatmu…";
+    revealTimer = setTimeout(() => {
+      displayResult(r, { celebrate: true });
+    }, 550);
+  }, 650);
 }
 
 function displayResult(r, { celebrate = false, isPreview = false } = {}) {
@@ -187,6 +211,13 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
     });
   }
   $("resultBadges").innerHTML = badges.join("");
+  $("cleanTraits").innerHTML = (r.traitProfile || []).slice(0, 3).map(tr => `
+    <div class="clean-trait">
+      <span>${tr.icon} ${escapeHtml(tr.short)}</span>
+      <div class="trait-track"><i style="width:${Math.max(12, tr.percent)}%;background:${tr.color}"></i></div>
+    </div>
+  `).join("");
+  $("cleanFooter").textContent = `Coba juga di ${window.location.host || "undip-major-quest"}`;
 
   $("resultReason").textContent = r.dynamicReason || r.top.reasonTemplate;
   $("traitBars").innerHTML = (r.traitProfile || []).map(tr => `
@@ -212,6 +243,9 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
   $("keyCourses").innerHTML = r.top.keyCourses.map(c => `<li>${escapeHtml(c)}</li>`).join("");
   $("careerPaths").innerHTML = r.top.careerPaths.map(c => `<li>${escapeHtml(c)}</li>`).join("");
   $("starterPack").innerHTML = r.top.starterPack.map(x => `<li>${escapeHtml(x)}</li>`).join("");
+  const checklist = getTrackChecklist(track);
+  $("trackChecklistTitle").textContent = `🗺 ${checklist.title}`;
+  $("trackChecklist").innerHTML = checklist.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("");
 
   const runnersList = isPreview && primaryResult ? primaryResult.runners : r.runners;
   const backChip = isPreview && primaryResult
@@ -222,10 +256,13 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
     : "";
 
   $("runners").innerHTML = backChip + (runnersList || []).map(x => `
-    <button type="button" class="runner" data-id="${escapeHtml(x.id)}" data-pct="${x.matchPercent}">
-      <span>${escapeHtml(x.name)}<small>${escapeHtml(x.personaTitle)}</small></span>
-      <b>${x.matchPercent}%</b>
-    </button>
+    <div class="runner-card">
+      <button type="button" class="runner" data-id="${escapeHtml(x.id)}" data-pct="${x.matchPercent}">
+        <span>${escapeHtml(x.name)}<small>${escapeHtml(x.personaTitle)}</small></span>
+        <b>${x.matchPercent}%</b>
+      </button>
+      <button type="button" class="cmp-btn" data-compare="${escapeHtml(x.id)}">⚔️ Bandingkan</button>
+    </div>
   `).join("");
 
   $("runners").querySelectorAll(".runner").forEach(btn => {
@@ -248,6 +285,17 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
       }
     };
   });
+
+  $("runners").querySelectorAll(".cmp-btn").forEach(btn => {
+    btn.onclick = () => {
+      AudioFX.click();
+      renderComparison(btn.dataset.compare);
+    };
+  });
+
+  populateDreamSelect(r.top.id);
+  $("dreamResult").hidden = true;
+  $("compareBox").hidden = true;
 
   openTab("why");
   show("result");
@@ -281,7 +329,109 @@ function openTab(n) {
   });
 }
 
+function populateDreamSelect(excludeId) {
+  const sorted = [...MAJORS].sort((a, b) => a.name.localeCompare(b.name, "id"));
+  $("dreamSelect").innerHTML =
+    `<option value="">— Pilih jurusan incaranmu —</option>` +
+    sorted
+      .filter(m => m.id !== excludeId)
+      .map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)} (${escapeHtml(m.faculty.match(/\(([^)]+)\)/)?.[1] || m.cluster)})</option>`)
+      .join("");
+}
+
+function verdictLabel(pct) {
+  if (pct >= 85) return { text: "Cocok Banget!", cls: "v-high" };
+  if (pct >= 72) return { text: "Cukup Nyambung", cls: "v-mid" };
+  return { text: "Eksploratif", cls: "v-low" };
+}
+
+function renderDreamMatch(majorId) {
+  const box = $("dreamResult");
+  if (!majorId || !primaryResult) {
+    box.hidden = true;
+    $("compareBox").hidden = true;
+    return;
+  }
+  const m = matchMajor(primaryResult.userVector, majorId);
+  if (!m) return;
+  const v = verdictLabel(m.matchPercent);
+  const iupTxt = m.major.hasIUP ? " · Tersedia IUP" : "";
+  box.innerHTML = `
+    <div class="dream-top">
+      <div>
+        <strong>${escapeHtml(m.major.name)}</strong>
+        <small>${escapeHtml(m.major.faculty)}${iupTxt}</small>
+      </div>
+      <span class="dream-score ${v.cls}">${m.matchPercent}%</span>
+    </div>
+    <p class="dream-verdict"><b>${v.text}</b> — ${escapeHtml(m.major.tagline)}</p>
+    <button type="button" id="dreamCompareBtn" class="secondary dream-cmp-btn">⚔️ Bandingkan dengan hasil utamaku</button>
+  `;
+  box.hidden = false;
+  $("dreamCompareBtn").onclick = () => {
+    AudioFX.click();
+    renderComparison(majorId);
+  };
+}
+
+function renderComparison(otherId) {
+  if (!primaryResult || !otherId) return;
+  const cmp = compareMajors(primaryResult.top.id, otherId, primaryResult.userVector);
+  if (!cmp) return;
+
+  const box = $("compareBox");
+  box.innerHTML = `
+    <div class="cmp-head">
+      <h4>⚔️ Perbandingan langsung</h4>
+      <button type="button" id="closeCompareBtn" class="clear-btn cmp-close">Tutup</button>
+    </div>
+    <div class="cmp-cols">
+      <div class="cmp-col a">
+        <span class="cmp-tag">Hasil utamamu</span>
+        <strong>${escapeHtml(cmp.a.name)}</strong>
+        <b>${cmp.a.matchPercent}% cocok</b>
+      </div>
+      <div class="cmp-col b">
+        <span class="cmp-tag">Pembanding</span>
+        <strong>${escapeHtml(cmp.b.name)}</strong>
+        <b>${cmp.b.matchPercent}% cocok</b>
+      </div>
+    </div>
+    <div class="cmp-traits">
+      ${cmp.traits.map(t => `
+        <div class="cmp-trait">
+          <div class="cmp-trait-label"><span>${t.icon} ${escapeHtml(t.short)}</span></div>
+          <div class="cmp-bars">
+            <div class="cmp-bar left"><i style="width:${t.pctA}%"></i></div>
+            <div class="cmp-bar right"><i style="width:${t.pctB}%"></i></div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+    <div class="cmp-lists">
+      <div>
+        <small>Mata kuliah ${escapeHtml(cmp.a.name.replace(/^S1\s+/, ""))}</small>
+        <p>${escapeHtml(cmp.a.keyCourses.join(" · "))}</p>
+        <small>Karier</small>
+        <p>${escapeHtml(cmp.a.careerPaths.join(" · "))}</p>
+      </div>
+      <div>
+        <small>Mata kuliah ${escapeHtml(cmp.b.name.replace(/^S1\s+/, ""))}</small>
+        <p>${escapeHtml(cmp.b.keyCourses.join(" · "))}</p>
+        <small>Karier</small>
+        <p>${escapeHtml(cmp.b.careerPaths.join(" · "))}</p>
+      </div>
+    </div>
+  `;
+  box.hidden = false;
+  $("closeCompareBtn").onclick = () => {
+    box.hidden = true;
+  };
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
 function resetToHome() {
+  clearTimeout(revealTimer);
   document.body.classList.remove("clean-mode");
   if (params.get("r")) {
     const cleanUrl = new URL(window.location.href);
@@ -360,6 +510,10 @@ function bindEvents() {
   };
   $("cleanBtn").onclick = () => document.body.classList.add("clean-mode");
   $("cleanExit").onclick = () => document.body.classList.remove("clean-mode");
+  $("dreamSelect").onchange = e => {
+    AudioFX.click();
+    renderDreamMatch(e.target.value);
+  };
   $("restartBtn").onclick = resetToHome;
   $("nextVisitorBtn").onclick = resetToHome;
 

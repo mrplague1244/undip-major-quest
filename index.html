@@ -115,11 +115,23 @@
       <button id="continueBtn" class="primary" type="button">Lanjut gas →</button>
     </section>
 
+    <section id="reveal" class="screen" hidden aria-live="polite">
+      <div class="reveal-orb" aria-hidden="true"><span>🧭</span></div>
+      <p class="eyebrow">MENGHITUNG KECOCOKAN</p>
+      <h1 id="revealTitle">Memindai <em>minatmu…</em></h1>
+      <p id="revealSub">Mencocokkan 10 dimensi minat dengan 54 prodi S1 UNDIP.</p>
+      <div class="reveal-bar" aria-hidden="true"><i></i></div>
+    </section>
+
     <section id="result" class="screen" hidden>
       <p class="eyebrow">HASIL QUEST</p>
       <h1 id="resultGreeting"></h1>
 
       <article class="result-card">
+        <div class="clean-brand" aria-hidden="true">
+          <img src="logo-undip.png" alt="">
+          <span>UNDIP MAJOR QUEST</span>
+        </div>
         <div class="match">
           <strong id="matchPercent">92%</strong>
           <div>
@@ -131,6 +143,8 @@
         <h2 id="resultMajor"></h2>
         <p id="resultTagline"></p>
         <div id="resultBadges" class="badge-row"></div>
+        <div id="cleanTraits" class="clean-traits" aria-hidden="true"></div>
+        <p id="cleanFooter" class="clean-footer" aria-hidden="true"></p>
       </article>
 
       <div class="tabs" role="tablist" aria-label="Detail hasil">
@@ -155,12 +169,26 @@
         <ul id="careerPaths" class="pill-list career"></ul>
         <h3 class="mt-sm">Bekal petualanganmu</h3>
         <ul id="starterPack"></ul>
+        <div class="checklist-box">
+          <h4 id="trackChecklistTitle">Checklist persiapan</h4>
+          <ul id="trackChecklist"></ul>
+        </div>
       </div>
 
       <div class="tab-body" data-panel="more" role="tabpanel" hidden>
         <h3>Alternatif yang juga nyambung</h3>
-        <p class="muted-small">Klik salah satu jurusan untuk mengintip profilnya.</p>
+        <p class="muted-small">Klik untuk mengintip profil atau bandingkan langsung dengan hasil utamamu.</p>
         <div id="runners" class="runners"></div>
+
+        <div class="dream-box">
+          <h3 class="mt-sm">🎯 Cek jurusan impianmu</h3>
+          <p class="muted-small">Sudah punya jurusan incaran? Cek seberapa cocok sama profil minatmu dan lihat perbandingannya.</p>
+          <label class="sr-only" for="dreamSelect">Pilih jurusan impian</label>
+          <select id="dreamSelect"></select>
+          <div id="dreamResult" class="dream-result" hidden></div>
+        </div>
+
+        <div id="compareBox" class="compare-box" hidden></div>
       </div>
 
       <div class="tab-body" data-panel="share" role="tabpanel" hidden>

@@ -193,7 +193,7 @@ export async function shareResult(result, nickname, track) {
     await document.fonts.ready;
   } catch (_) {}
   const url = buildShareUrl(result, nickname, track);
-  const text = `Aku cocok ${result.matchPercent}% dengan ${result.top.name} (${result.top.personaTitle}) di UNDIP Major Quest!`;
+  const text = `Aku dapet ${result.matchPercent}% cocok dengan ${result.top.name} (${result.top.personaTitle}) di UNDIP Major Quest! Kamu dapet jurusan apa? Cobain juga!`;
 
   if (navigator.share) {
     try {
