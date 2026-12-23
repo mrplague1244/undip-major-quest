@@ -1,7 +1,15 @@
 import { MAJORS, CLUSTERS } from "../js/data/majors.js";
 import { QUESTIONS } from "../js/data/questions.js";
 import { TRAITS, TRAIT_ORDER } from "../js/data/traits.js";
-import { QuestEngine, toRankedMajors, buildResultFromId, cosine } from "../js/engine.js";
+import {
+  QuestEngine,
+  toRankedMajors,
+  buildResultFromId,
+  cosine,
+  compareMajors,
+  matchMajor,
+  getTrackChecklist
+} from "../js/engine.js";
 
 const errors = [];
 const warnings = [];
@@ -122,6 +130,22 @@ if (!eng2.back() || eng2.state.index !== 0) errors.push("Engine back() failed to
 // Test share URL result builder
 const shared = buildResultFromId("informatika", { matchPercent: 93, track: "UTBK-SNBT" });
 if (!shared || shared.top.id !== "informatika") errors.push("buildResultFromId failed");
+
+// Test dream-major match, head-to-head comparison, and track checklists
+const dream = matchMajor(shared.userVector, "teknik_komputer");
+if (!dream || dream.matchPercent < 52 || dream.matchPercent > 98) errors.push("matchMajor returned invalid score");
+
+const cmp = compareMajors("informatika", "teknik_komputer", shared.userVector);
+if (!cmp || !cmp.traits.length || cmp.a.id !== "informatika" || cmp.b.id !== "teknik_komputer") {
+  errors.push("compareMajors failed");
+}
+
+for (const tr of ["SNBP", "UTBK-SNBT", "UM UNDIP", "IUP"]) {
+  const cl = getTrackChecklist(tr);
+  if (!cl || !Array.isArray(cl.tips) || cl.tips.length < 3) {
+    errors.push(`getTrackChecklist invalid for track: ${tr}`);
+  }
+}
 
 console.log(`=== UNDIP Major Quest Validator ===`);
 console.log(`Majors: ${MAJORS.length} (with ${MAJORS.filter(m => m.psdku?.length).length} having PSDKU variants)`);

@@ -211,6 +211,7 @@ export class QuestEngine {
       dynamicReason,
       isIupFiltered: String(track).startsWith("IUP"),
       clusterName: CLUSTERS[topEntry.major.cluster]?.name || "",
+      userVector: { ...this.state.traits },
       scope,
       track
     };
@@ -259,8 +260,94 @@ export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", 
     dynamicReason: major.reasonTemplate,
     isIupFiltered: String(track).startsWith("IUP"),
     clusterName: CLUSTERS[major.cluster]?.name || "",
+    userVector: { ...major.traits },
     scope,
     track
+  };
+}
+
+export const TRACK_CHECKLISTS = {
+  SNBP: {
+    title: "Checklist jalur SNBP",
+    tips: [
+      "Jaga konsistensi nilai rapor semester 1–5, terutama mapel pendukung prodi tujuan.",
+      "Siapkan sertifikat prestasi akademik/non-akademik relevan yang terverifikasi.",
+      "Konsultasikan strategi urutan pilihan prodi dengan guru BK & cek ketentuan resmi SNPMB."
+    ]
+  },
+  "UTBK-SNBT": {
+    title: "Checklist jalur UTBK-SNBT",
+    tips: [
+      "Rutin latihan literasi, penalaran matematika, dan TPS dengan manajemen waktu.",
+      "Evaluasi hasil tryout per subtes supaya tahu topik yang paling cepat menaikkan skor.",
+      "Siapkan pilihan cadangan yang masih sejalan dengan profil minat teratasmu."
+    ]
+  },
+  "UM UNDIP": {
+    title: "Checklist jalur UM UNDIP",
+    tips: [
+      "Pantau jadwal pendaftaran, skema ujian, dan persyaratan resmi di portal PMB UNDIP.",
+      "Perkuat latihan soal dasar saintek/soshum sesuai kelompok ujian yang dibuka.",
+      "Siapkan portofolio atau dokumen pendukung bila prodi tujuan memintanya."
+    ]
+  },
+  IUP: {
+    title: "Checklist jalur IUP (International)",
+    tips: [
+      "Latih kemampuan bahasa Inggris akademik (reading, writing, dan interview).",
+      "Pahami motivasi memilih kelas internasional dan rencana studi/kariermu.",
+      "Cek dokumen bahasa Inggris serta jadwal seleksi terbaru di laman resmi IUP UNDIP."
+    ]
+  }
+};
+
+export function getTrackChecklist(track = "SNBP") {
+  const key = String(track).startsWith("IUP") ? "IUP" : track;
+  return TRACK_CHECKLISTS[key] || TRACK_CHECKLISTS.SNBP;
+}
+
+export function matchMajor(userVector, majorId) {
+  const major = MAJORS.find(m => m.id === majorId);
+  if (!major) return null;
+  const sim = cosine(userVector || major.traits, major.traits);
+  return {
+    major,
+    similarity: sim,
+    matchPercent: Math.min(98, Math.max(52, Math.round(52 + sim * 46)))
+  };
+}
+
+export function compareMajors(idA, idB, userVector = null) {
+  const a = MAJORS.find(m => m.id === idA);
+  const b = MAJORS.find(m => m.id === idB);
+  if (!a || !b) return null;
+
+  const refVec = userVector || a.traits;
+  const matchA = matchMajor(refVec, idA);
+  const matchB = matchMajor(refVec, idB);
+
+  const traits = TRAIT_ORDER
+    .map(id => {
+      const valA = a.traits[id] || 0;
+      const valB = b.traits[id] || 0;
+      return {
+        ...TRAITS[id],
+        valA,
+        valB,
+        pctA: Math.round((valA / 5) * 100),
+        pctB: Math.round((valB / 5) * 100),
+        strength: Math.max(valA, valB),
+        diff: Math.abs(valA - valB)
+      };
+    })
+    .filter(t => t.strength > 0)
+    .sort((x, y) => y.diff - x.diff || y.strength - x.strength)
+    .slice(0, 4);
+
+  return {
+    a: { ...a, matchPercent: matchA.matchPercent },
+    b: { ...b, matchPercent: matchB.matchPercent },
+    traits
   };
 }
 
