@@ -1,23 +1,278 @@
-const QuestEngine = (() => {
-  let state;
-  const fresh=()=>({stage:1,index:0,scores:{},clusterScores:{},selectedCluster:null,lastCluster:null,extra:null,historyStack:[],answers:[]});
-  function begin(){state=fresh();return state}
-  function stageQuestions(){return state.stage===1?(state.extra?[...STAGE1_QUESTIONS,state.extra]:STAGE1_QUESTIONS):(STAGE2_QUESTIONS[state.selectedCluster]||[])}
-  function current(){return stageQuestions()[state.index]}
-  function answer(option){
-    const snap=JSON.parse(JSON.stringify({stage:state.stage,index:state.index,scores:state.scores,clusterScores:state.clusterScores,selectedCluster:state.selectedCluster,lastCluster:state.lastCluster,extra:state.extra,answers:state.answers}));state.historyStack.push(snap);
-    const weights=option.weights||{};Object.entries(weights).forEach(([id,n])=>{if(state.stage===1)state.clusterScores[id]=(state.clusterScores[id]||0)+n;else state.scores[id]=(state.scores[id]||0)+n});state.answers.push(option.text);
-    if(state.stage===1)state.lastCluster=Object.keys(weights)[0];state.index++;
-    if(state.stage===1&&state.index>=stageQuestions().length){const max=Math.max(...Object.values(state.clusterScores)),top=Object.keys(state.clusterScores).filter(k=>state.clusterScores[k]===max);if(top.length>1&&!state.extra){state.extra={text:"Dua dunia sama-sama memanggilmu. Kalau harus memilih satu, kamu lebih tertarik ke…",options:top.map(id=>({text:CLUSTERS[id].name,weights:{[id]:2}}))};return "question"}state.selectedCluster=top[0];state.stage=2;state.index=0;return "gate"}
-    return state.index>=stageQuestions().length?"result":"question";
+import { MAJORS, CLUSTERS } from "./data/majors.js";
+import { QUESTIONS } from "./data/questions.js";
+import { TRAITS, TRAIT_ORDER } from "./data/traits.js";
+
+const zeroVector = () => Object.fromEntries(TRAIT_ORDER.map(k => [k, 0]));
+
+function dot(a, b) {
+  let s = 0;
+  for (const k of TRAIT_ORDER) s += (a[k] || 0) * (b[k] || 0);
+  return s;
+}
+
+function norm(v) {
+  let s = 0;
+  for (const k of TRAIT_ORDER) s += (v[k] || 0) * (v[k] || 0);
+  return Math.sqrt(s);
+}
+
+function cosine(a, b) {
+  const na = norm(a);
+  const nb = norm(b);
+  if (!na || !nb) return 0;
+  return dot(a, b) / (na * nb);
+}
+
+function seededHash(str) {
+  let h = 2166136261;
+  for (const c of str) {
+    h ^= c.charCodeAt(0);
+    h = Math.imul(h, 16777619);
   }
-  function back(){if(!state.historyStack.length)return false;const s=state.historyStack.pop();Object.assign(state,s);return true}
-  function result(scope="all"){
-    const inCluster=SAMPLE_MAJORS.filter(m=>m.cluster===state.selectedCluster);let list=inCluster.filter(m=>scope==="all"||m.campus==="Tembalang"||m.campus==="Pleburan");if(!list.length)list=inCluster;
-    const seed=state.answers.join("|"),hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}h^=h>>>16;h=Math.imul(h,2246822507);h^=h>>>13;h=Math.imul(h,3266489909);h^=h>>>16;return h>>>0},isMain=m=>m.campus==="Tembalang"||m.campus==="Pleburan";
-    list=list.map(m=>({...m,score:state.scores[m.id]||0,tie:hash(seed+m.id)})).sort((a,b)=>b.score-a.score||isMain(b)-isMain(a)||a.tie-b.tie);
-    const top=list[0]||SAMPLE_MAJORS[0], maxPossible=Math.max(1,stageQuestions().length*3), matchPercent=Math.min(98,Math.max(55,Math.round(55+(top.score/maxPossible)*43)));
-    return {top,runners:list.slice(1,3),matchPercent};
+  h ^= h >>> 16;
+  h = Math.imul(h, 2246822507);
+  h ^= h >>> 13;
+  h = Math.imul(h, 3266489909);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+function toRankedMajors(userVector, { scope = "all", track = "SNBP", seed = "" } = {}) {
+  const isIup = String(track).startsWith("IUP");
+  const eligible = MAJORS.filter(m => {
+    if (isIup && !m.hasIUP) return false;
+    return true;
+  });
+
+  const pool = eligible.length ? eligible : MAJORS;
+  const maxTraitVal = Math.max(1, ...TRAIT_ORDER.map(k => userVector[k] || 0));
+
+  const ranked = pool
+    .map(m => {
+      const sim = cosine(userVector, m.traits);
+      const psdkuBoost = scope === "all" && m.psdku?.length ? 0 : 0;
+      const score = sim + psdkuBoost;
+      return {
+        major: m,
+        similarity: score,
+        matchPercent: Math.min(98, Math.max(58, Math.round(52 + score * 46))),
+        tie: seededHash(seed + "|" + m.id)
+      };
+    })
+    .sort((a, b) => b.similarity - a.similarity || a.tie - b.tie);
+
+  const traitProfile = TRAIT_ORDER.map(id => ({
+    ...TRAITS[id],
+    raw: userVector[id] || 0,
+    percent: Math.round(((userVector[id] || 0) / maxTraitVal) * 100)
+  })).sort((a, b) => b.raw - a.raw || a.id.localeCompare(b.id));
+
+  return { ranked, traitProfile };
+}
+
+/**
+ * Buat 1 pertanyaan penentu adaptif saat selisih skor 2 kandidat teratas terlalu tipis
+ * setelah 12 pertanyaan utama selesai.
+ */
+function buildTieBreaker(topA, topB) {
+  const diffs = TRAIT_ORDER
+    .map(k => ({ k, diff: (topA.major.traits[k] || 0) - (topB.major.traits[k] || 0) }))
+    .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
+
+  const aTrait = diffs.find(d => d.diff > 0)?.k || TRAIT_ORDER.find(k => (topA.major.traits[k] || 0) > 0) || "tech";
+  const bTrait = diffs.find(d => d.diff < 0)?.k || TRAIT_ORDER.find(k => (topB.major.traits[k] || 0) > 0 && k !== aTrait) || "people";
+
+  return {
+    chapter: "BAB FINAL · PENENTU",
+    badge: "PERTANYAAN PENENTU",
+    isTieBreaker: true,
+    text: "Dua arah ini sama-sama nyambung sama kamu. Kalau harus milih satu fokus buat kuliah nanti…",
+    options: [
+      {
+        text: `${TRAITS[aTrait].icon} Lebih condong ke ${TRAITS[aTrait].label}`,
+        traits: { [aTrait]: 3 }
+      },
+      {
+        text: `${TRAITS[bTrait].icon} Lebih condong ke ${TRAITS[bTrait].label}`,
+        traits: { [bTrait]: 3 }
+      }
+    ]
+  };
+}
+
+export class QuestEngine {
+  constructor() {
+    this.begin();
   }
-  return {begin,current,answer,back,get state(){return state},result};
-})();
+
+  begin({ scope = "all", track = "SNBP" } = {}) {
+    this.state = {
+      index: 0,
+      traits: zeroVector(),
+      answers: [],
+      extraQuestion: null,
+      history: [],
+      scope,
+      track,
+      seenGate: false
+    };
+    return this.state;
+  }
+
+  get totalQuestions() {
+    return QUESTIONS.length + (this.state.extraQuestion ? 1 : 0);
+  }
+
+  get baseQuestionCount() {
+    return QUESTIONS.length;
+  }
+
+  current() {
+    if (this.state.index < QUESTIONS.length) return QUESTIONS[this.state.index];
+    if (this.state.extraQuestion && this.state.index === QUESTIONS.length) {
+      return this.state.extraQuestion;
+    }
+    return null;
+  }
+
+  answer(option) {
+    const snap = JSON.parse(JSON.stringify({
+      index: this.state.index,
+      traits: this.state.traits,
+      answers: this.state.answers,
+      extraQuestion: this.state.extraQuestion,
+      seenGate: this.state.seenGate
+    }));
+    this.state.history.push(snap);
+
+    for (const [k, v] of Object.entries(option.traits || {})) {
+      this.state.traits[k] = (this.state.traits[k] || 0) + v;
+    }
+    this.state.answers.push(option.text);
+    this.state.index++;
+
+    // Checkpoint transisi setelah separuh perjalanan
+    if (this.state.index === 6 && !this.state.seenGate) {
+      this.state.seenGate = true;
+      return "gate";
+    }
+
+    if (this.state.index === QUESTIONS.length && !this.state.extraQuestion) {
+      const { ranked } = toRankedMajors(this.state.traits, {
+        scope: this.state.scope,
+        track: this.state.track,
+        seed: this.state.answers.join("|")
+      });
+      if (ranked.length >= 2 && ranked[0].similarity - ranked[1].similarity < 0.03) {
+        this.state.extraQuestion = buildTieBreaker(ranked[0], ranked[1]);
+        return "question";
+      }
+      return "result";
+    }
+
+    if (this.state.index >= this.totalQuestions) {
+      return "result";
+    }
+    return "question";
+  }
+
+  back() {
+    if (!this.state.history.length) return false;
+    const prev = this.state.history.pop();
+    Object.assign(this.state, prev);
+    return true;
+  }
+
+  topTrait() {
+    return TRAIT_ORDER
+      .map(id => ({ ...TRAITS[id], score: this.state.traits[id] || 0 }))
+      .sort((a, b) => b.score - a.score)[0];
+  }
+
+  result(scope = this.state.scope, track = this.state.track) {
+    const seed = this.state.answers.join("|");
+    const { ranked, traitProfile } = toRankedMajors(this.state.traits, { scope, track, seed });
+    const topEntry = ranked[0];
+    const runners = ranked.slice(1, 4).map(r => ({
+      ...r.major,
+      matchPercent: r.matchPercent,
+      similarity: r.similarity
+    }));
+
+    const topTraits = traitProfile.filter(t => t.raw > 0).slice(0, 3);
+    const dynamicReason = buildDynamicReason(topEntry.major, topTraits);
+
+    return {
+      top: topEntry.major,
+      matchPercent: topEntry.matchPercent,
+      runners,
+      traitProfile: traitProfile.slice(0, 5),
+      topTraits,
+      dynamicReason,
+      isIupFiltered: String(track).startsWith("IUP"),
+      clusterName: CLUSTERS[topEntry.major.cluster]?.name || "",
+      scope,
+      track
+    };
+  }
+}
+
+function buildDynamicReason(major, topTraits) {
+  if (!topTraits.length) return major.reasonTemplate;
+  const labels = topTraits.slice(0, 2).map(t => t.label);
+  const joiner = labels.length === 2 ? `${labels[0]} & ${labels[1]}` : labels[0];
+  return `Profilmu paling menonjol di ${joiner}. ${major.reasonTemplate}`;
+}
+
+export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", scope = "all" } = {}) {
+  const major = MAJORS.find(m => m.id === majorId);
+  if (!major) return null;
+
+  const traitProfile = TRAIT_ORDER
+    .map(id => ({
+      ...TRAITS[id],
+      raw: major.traits[id] || 0,
+      percent: Math.round(((major.traits[id] || 0) / 5) * 100)
+    }))
+    .sort((a, b) => b.raw - a.raw)
+    .slice(0, 5);
+
+  const runners = MAJORS
+    .filter(m => m.id !== major.id && (!String(track).startsWith("IUP") || m.hasIUP))
+    .map(m => {
+      const sim = cosine(major.traits, m.traits);
+      return {
+        ...m,
+        similarity: sim,
+        matchPercent: Math.min(96, Math.max(58, Math.round(52 + sim * 44)))
+      };
+    })
+    .sort((a, b) => b.similarity - a.similarity)
+    .slice(0, 3);
+
+  return {
+    top: major,
+    matchPercent: Math.min(99, Math.max(55, Number(matchPercent) || 90)),
+    runners,
+    traitProfile,
+    topTraits: traitProfile.filter(t => t.raw > 0).slice(0, 3),
+    dynamicReason: major.reasonTemplate,
+    isIupFiltered: String(track).startsWith("IUP"),
+    clusterName: CLUSTERS[major.cluster]?.name || "",
+    scope,
+    track
+  };
+}
+
+export function buildShareUrl(result, nickname, track) {
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("r", result.top.id);
+  url.searchParams.set("p", String(result.matchPercent));
+  url.searchParams.set("n", nickname.slice(0, 24));
+  url.searchParams.set("t", track.startsWith("IUP") ? "IUP" : track);
+  return url.toString();
+}
+
+export { MAJORS, CLUSTERS, QUESTIONS, TRAITS, TRAIT_ORDER, cosine, toRankedMajors };

@@ -1,20 +1,427 @@
-(() => {
-  const $=id=>document.getElementById(id);let scope="all",track="SNBP",nickname="Diponegoro Muda",lastResult;
-  const show=id=>{document.querySelectorAll(".screen").forEach(s=>{s.hidden=s.id!==id;s.classList.toggle("active",s.id===id)});window.scrollTo({top:0});const hd=document.querySelector("#"+id+" h1,#"+id+" h2");if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true})}};
-  function history(){try{return JSON.parse(localStorage.getItem("undip_quest_history")||"[]")}catch(_){return []}}
-  function renderHistory(){const h=history();$("history").innerHTML=h.length?`<strong>Quest terakhirmu</strong>`+h.slice(0,5).map(v=>`<div class="history-row">${escapeHtml(v.major)} · ${v.percent}% <small>${escapeHtml(v.date)}</small></div>`).join(""):""}
-  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-  function seeded(list,seed){let h=0;for(const c of seed)h=(h*31+c.charCodeAt(0))>>>0;const a=[...list];for(let i=a.length-1;i>0;i--){h=(h*1664525+1013904223)>>>0;const j=h%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-  function renderQuestion(){const q=QuestEngine.current();if(!q){renderResult();return}const st=QuestEngine.state,s2=st.stage===2?(STAGE2_QUESTIONS[st.selectedCluster]||[]).length:Math.max(...Object.values(STAGE2_QUESTIONS).map(a=>a.length)),s1=STAGE1_QUESTIONS.length+(st.extra?1:0),T=s1+s2,n=st.stage===1?st.index+1:s1+st.index+1;$("stageLabel").textContent=QuestEngine.state.stage===1?"BAB 1 · CARI DUNIAMU":"BAB 2 · KUNCI ARAHMU";$("progressLabel").textContent=`${n} / ${T}`;$("progressBar").style.width=`${n/T*100}%`;$("clusterBadge").textContent=st.stage===1?(st.index>=STAGE1_QUESTIONS.length?"PERTANYAAN PENENTU":"PEMETAAN MINAT"):CLUSTERS[QuestEngine.state.selectedCluster].name;$("questionText").textContent=q.text;$("options").replaceChildren(...seeded(q.options.filter(o=>o.text&&Math.max(0,...Object.values(o.weights||{}))>=2),q.text).map((o,i)=>{const b=document.createElement("button");b.type="button";b.className="option";b.textContent=o.text;b.onclick=()=>{AudioFX.click();const next=QuestEngine.answer(o);if(next==="gate"){AudioFX.gate();$("gateName").textContent=CLUSTERS[QuestEngine.state.selectedCluster].name;show("gate")}else if(next==="result")renderResult();else renderQuestion()};return b}));$("backBtn").disabled=QuestEngine.state.historyStack.length===0}
-  function renderResult(){lastResult=QuestEngine.result(scope);const r=lastResult;$("resultGreeting").textContent=`Quest kelar, ${nickname}! 🎉`;$("matchPercent").textContent=r.matchPercent+"%";$("resultFaculty").textContent=r.top.faculty;$("resultMajor").textContent=r.top.name;$("resultTagline").textContent=r.top.tagline;$("resultReason").textContent=r.top.reasonTemplate;$("starterPack").innerHTML=r.top.starterPack.map(x=>`<li>${escapeHtml(x)}</li>`).join("");$("runners").innerHTML=r.runners.map(x=>`<div class="runner">${escapeHtml(x.name)}</div>`).join("")||"<div class='runner'>Belum ada opsi lain di cakupan ini. Coba ganti ke Semua Kampus.</div>";const iup=r.top.hasIUP?"✦ Mantap, jurusan ini punya kelas IUP.":(r.runners.find(x=>x.hasIUP)?`Pertimbangkan ${r.runners.find(x=>x.hasIUP).name} untuk pilihan IUP.`:"Cek informasi kelas IUP dari kampus.");$("iupNote").textContent=track.startsWith("IUP")?iup:"Jalur pilihan: "+track;AudioFX.fanfare();const h=history();h.unshift({major:r.top.name,percent:r.matchPercent,date:new Date().toLocaleDateString("id-ID")});try{localStorage.setItem("undip_quest_history",JSON.stringify(h.slice(0,5)))}catch(_){}openTab("why");show("result");confetti();}
-  function confetti(){const el=$("confetti");el.innerHTML="";if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let i=0;i<46;i++){const p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.animationDelay=(Math.random()*.8)+"s";el.append(p)}setTimeout(()=>el.replaceChildren(),3500)}
-  function openTab(n){document.querySelectorAll(".tab").forEach(t=>{const on=t.dataset.tab===n;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1});document.querySelectorAll(".tab-body").forEach(p=>p.hidden=p.dataset.panel!==n)}
-  document.querySelectorAll(".tab").forEach((t,i,all)=>{t.onclick=()=>{AudioFX.click();openTab(t.dataset.tab)};t.onkeydown=e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!d)return;e.preventDefault();const n=all[(i+d+all.length)%all.length];openTab(n.dataset.tab);n.focus()}});
-  $("introBtn").onclick=()=>{AudioFX.click();show("setup")};$("setupBack").onclick=()=>show("home");$("nickname").onkeydown=e=>{if(e.key==="Enter")$("startBtn").click()};
-  $("startBtn").onclick=()=>{nickname=$("nickname").value.trim()||"Diponegoro Muda";track=$("track").value;scope=$("scope").value;QuestEngine.begin();renderQuestion();show("quiz")};
-  $("continueBtn").onclick=()=>{renderQuestion();show("quiz")};$("backBtn").onclick=()=>{if(QuestEngine.back()){AudioFX.undo();renderQuestion()}};
-  $("muteBtn").onclick=()=>{const m=AudioFX.toggle();$("muteBtn").textContent=m?"🔇":"🔊";$("muteBtn").setAttribute("aria-label",m?"Nyalakan suara":"Matikan suara")};
-  $("saveBtn").onclick=()=>QuestShare.save(lastResult,nickname,track);$("shareBtn").onclick=()=>QuestShare.share(lastResult,nickname,track);$("cleanBtn").onclick=()=>document.body.classList.add("clean-mode");$("cleanExit").onclick=()=>document.body.classList.remove("clean-mode");$("restartBtn").onclick=()=>{document.body.classList.remove("clean-mode");show("home");renderHistory()};renderHistory();
-  const N=STAGE1_QUESTIONS.length+Math.max(...Object.values(STAGE2_QUESTIONS).map(a=>a.length));document.querySelectorAll(".q-count").forEach(e=>e.textContent=N);
-  if(AudioFX.muted){$("muteBtn").textContent="🔇";$("muteBtn").setAttribute("aria-label","Nyalakan suara")}
-})();
+import { QuestEngine, buildResultFromId } from "./engine.js";
+import { AudioFX } from "./audio.js";
+import { saveShareCard, shareResult } from "./share.js";
+
+const $ = id => document.getElementById(id);
+const HISTORY_KEY = "undip_quest_history_v2";
+const params = new URLSearchParams(window.location.search);
+const isBoothMode = params.get("mode") === "booth";
+
+const engine = new QuestEngine();
+let scope = "all";
+let track = "SNBP";
+let nickname = "Diponegoro Muda";
+let lastResult = null;
+let primaryResult = null;
+let toastTimer = null;
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
+
+function showToast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 2600);
+}
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => {
+    const active = s.id === id;
+    s.hidden = !active;
+    s.classList.toggle("active", active);
+  });
+  window.scrollTo({ top: 0 });
+  const hd = document.querySelector(`#${id} h1, #${id} h2`);
+  if (hd) {
+    hd.tabIndex = -1;
+    hd.focus({ preventScroll: true });
+  }
+}
+
+function readHistory() {
+  if (isBoothMode) return [];
+  try {
+    return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveHistory(entry) {
+  if (isBoothMode) return;
+  const h = readHistory();
+  h.unshift(entry);
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(h.slice(0, 5)));
+  } catch (_) {}
+}
+
+function renderHistory() {
+  if (isBoothMode) {
+    $("history").innerHTML = "";
+    return;
+  }
+  const h = readHistory();
+  if (!h.length) {
+    $("history").innerHTML = "";
+    return;
+  }
+  $("history").innerHTML = `
+    <div class="history-head">
+      <strong>Quest terakhirmu</strong>
+      <button id="clearHistoryBtn" class="clear-btn" type="button">Hapus</button>
+    </div>
+    ${h.slice(0, 5).map(v => `
+      <div class="history-row">
+        <span>${escapeHtml(v.major)} · <b>${v.percent}%</b></span>
+        <small>${escapeHtml(v.date)}</small>
+      </div>
+    `).join("")}
+  `;
+  const clearBtn = $("clearHistoryBtn");
+  if (clearBtn) {
+    clearBtn.onclick = () => {
+      try {
+        localStorage.removeItem(HISTORY_KEY);
+      } catch (_) {}
+      renderHistory();
+    };
+  }
+}
+
+function seededShuffle(list, seed) {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    h = (h * 1664525 + 1013904223) >>> 0;
+    const j = h % (i + 1);
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function renderQuestion() {
+  const q = engine.current();
+  if (!q) {
+    renderQuizResult();
+    return;
+  }
+
+  const total = engine.totalQuestions;
+  const num = engine.state.index + 1;
+  $("stageLabel").textContent = q.chapter || "QUEST";
+  $("progressLabel").textContent = `${num} / ${total}`;
+  $("progressBar").style.width = `${Math.min(100, (num / total) * 100)}%`;
+  $("clusterBadge").textContent = q.badge || "PERTANYAAN";
+  $("questionText").textContent = q.text;
+
+  const opts = q.isTieBreaker ? q.options : seededShuffle(q.options, q.text);
+  $("options").replaceChildren(...opts.map(o => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "option";
+    b.textContent = o.text;
+    b.onclick = () => selectOption(o);
+    return b;
+  }));
+
+  $("backBtn").disabled = engine.state.history.length === 0;
+}
+
+function selectOption(option) {
+  AudioFX.click();
+  const next = engine.answer(option);
+  if (next === "gate") {
+    const top = engine.topTrait();
+    AudioFX.gate();
+    $("gateName").textContent = `${top.icon} ${top.short}`;
+    $("gateDesc").textContent = `${top.desc} Sisa ${engine.baseQuestionCount - engine.state.index} skenario lagi biar hasilnya makin presisi!`;
+    show("gate");
+  } else if (next === "result") {
+    renderQuizResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function renderQuizResult() {
+  const r = engine.result(scope, track);
+  primaryResult = r;
+  lastResult = r;
+  saveHistory({
+    major: r.top.name,
+    percent: r.matchPercent,
+    date: new Date().toLocaleDateString("id-ID")
+  });
+  displayResult(r, { celebrate: true });
+}
+
+function displayResult(r, { celebrate = false, isPreview = false } = {}) {
+  lastResult = r;
+  $("resultGreeting").textContent = isPreview
+    ? `Mengintip opsi alternatif 👀`
+    : `Quest kelar, ${nickname}! 🎉`;
+  $("matchPercent").textContent = `${r.matchPercent}%`;
+  $("personaBadge").textContent = `✦ ${r.top.personaTitle}`;
+  $("resultFaculty").textContent = r.top.faculty;
+  $("resultMajor").textContent = r.top.name;
+  $("resultTagline").textContent = r.top.tagline;
+
+  const badges = [`<span class="mini-badge">📍 Kampus ${escapeHtml(r.top.campus)}</span>`];
+  if (r.top.hasIUP) badges.push(`<span class="mini-badge iup">🌏 Tersedia IUP</span>`);
+  if (scope === "all" && r.top.psdku?.length) {
+    r.top.psdku.forEach(p => {
+      badges.push(`<span class="mini-badge psdku">🏛 ${escapeHtml(p.label)}</span>`);
+    });
+  }
+  $("resultBadges").innerHTML = badges.join("");
+
+  $("resultReason").textContent = r.dynamicReason || r.top.reasonTemplate;
+  $("traitBars").innerHTML = (r.traitProfile || []).map(tr => `
+    <div class="trait-row">
+      <div class="trait-meta">
+        <span>${tr.icon} ${escapeHtml(tr.label)}</span>
+        <b>${tr.percent}%</b>
+      </div>
+      <div class="trait-track">
+        <i style="width:${Math.max(8, tr.percent)}%;background:${tr.color}"></i>
+      </div>
+    </div>
+  `).join("");
+
+  if (r.isIupFiltered) {
+    $("iupNote").textContent = "✦ Hasil sudah difilter khusus untuk prodi yang membuka kelas IUP (International Undergraduate Program).";
+  } else if (r.top.hasIUP) {
+    $("iupNote").textContent = `Jalur pilihan: ${track} · Info: jurusan ini juga membuka kelas IUP.`;
+  } else {
+    $("iupNote").textContent = `Jalur pilihan: ${track}`;
+  }
+
+  $("keyCourses").innerHTML = r.top.keyCourses.map(c => `<li>${escapeHtml(c)}</li>`).join("");
+  $("careerPaths").innerHTML = r.top.careerPaths.map(c => `<li>${escapeHtml(c)}</li>`).join("");
+  $("starterPack").innerHTML = r.top.starterPack.map(x => `<li>${escapeHtml(x)}</li>`).join("");
+
+  const runnersList = isPreview && primaryResult ? primaryResult.runners : r.runners;
+  const backChip = isPreview && primaryResult
+    ? `<button type="button" class="runner back-runner" data-id="${escapeHtml(primaryResult.top.id)}">
+         <span>↩ Kembali ke hasil utama: ${escapeHtml(primaryResult.top.name)}</span>
+         <b>${primaryResult.matchPercent}%</b>
+       </button>`
+    : "";
+
+  $("runners").innerHTML = backChip + (runnersList || []).map(x => `
+    <button type="button" class="runner" data-id="${escapeHtml(x.id)}" data-pct="${x.matchPercent}">
+      <span>${escapeHtml(x.name)}<small>${escapeHtml(x.personaTitle)}</small></span>
+      <b>${x.matchPercent}%</b>
+    </button>
+  `).join("");
+
+  $("runners").querySelectorAll(".runner").forEach(btn => {
+    btn.onclick = () => {
+      AudioFX.click();
+      const id = btn.dataset.id;
+      if (primaryResult && id === primaryResult.top.id) {
+        displayResult(primaryResult, { celebrate: false, isPreview: false });
+        openTab("why");
+        return;
+      }
+      const preview = buildResultFromId(id, {
+        matchPercent: Number(btn.dataset.pct) || 80,
+        track,
+        scope
+      });
+      if (preview) {
+        displayResult(preview, { celebrate: false, isPreview: true });
+        openTab("why");
+      }
+    };
+  });
+
+  openTab("why");
+  show("result");
+  if (celebrate) {
+    AudioFX.fanfare();
+    confetti();
+  }
+}
+
+function confetti() {
+  const el = $("confetti");
+  el.innerHTML = "";
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  for (let i = 0; i < 48; i++) {
+    const p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.animationDelay = Math.random() * 0.8 + "s";
+    el.append(p);
+  }
+  setTimeout(() => el.replaceChildren(), 3500);
+}
+
+function openTab(n) {
+  document.querySelectorAll(".tab").forEach(t => {
+    const on = t.dataset.tab === n;
+    t.setAttribute("aria-selected", on);
+    t.tabIndex = on ? 0 : -1;
+  });
+  document.querySelectorAll(".tab-body").forEach(p => {
+    p.hidden = p.dataset.panel !== n;
+  });
+}
+
+function resetToHome() {
+  document.body.classList.remove("clean-mode");
+  if (params.get("r")) {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete("r");
+    cleanUrl.searchParams.delete("p");
+    cleanUrl.searchParams.delete("n");
+    cleanUrl.searchParams.delete("t");
+    window.history.replaceState({}, "", cleanUrl);
+  }
+  $("nickname").value = "";
+  show("home");
+  renderHistory();
+}
+
+function bindEvents() {
+  document.querySelectorAll(".tab").forEach((t, i, all) => {
+    t.onclick = () => {
+      AudioFX.click();
+      openTab(t.dataset.tab);
+    };
+    t.onkeydown = e => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const next = all[(i + d + all.length) % all.length];
+      openTab(next.dataset.tab);
+      next.focus();
+    };
+  });
+
+  $("brandHome").onclick = e => {
+    e.preventDefault();
+    resetToHome();
+  };
+  $("introBtn").onclick = () => {
+    AudioFX.click();
+    show("setup");
+  };
+  $("setupBack").onclick = () => show("home");
+  $("nickname").onkeydown = e => {
+    if (e.key === "Enter") $("startBtn").click();
+  };
+  $("startBtn").onclick = () => {
+    nickname = $("nickname").value.trim() || "Diponegoro Muda";
+    track = $("track").value;
+    scope = $("scope").value;
+    engine.begin({ scope, track });
+    renderQuestion();
+    show("quiz");
+  };
+  $("continueBtn").onclick = () => {
+    AudioFX.click();
+    renderQuestion();
+    show("quiz");
+  };
+  $("backBtn").onclick = () => {
+    if (engine.back()) {
+      AudioFX.undo();
+      renderQuestion();
+    }
+  };
+  $("muteBtn").onclick = () => {
+    const m = AudioFX.toggle();
+    $("muteBtn").textContent = m ? "🔇" : "🔊";
+    $("muteBtn").setAttribute("aria-label", m ? "Nyalakan suara" : "Matikan suara");
+  };
+  $("saveBtn").onclick = () => {
+    if (!lastResult) return;
+    saveShareCard(lastResult, nickname, track);
+    showToast("Kartu hasil disimpan!");
+  };
+  $("shareBtn").onclick = async () => {
+    if (!lastResult) return;
+    const status = await shareResult(lastResult, nickname, track);
+    if (status === "copied") showToast("Link hasil disalin ke clipboard!");
+  };
+  $("cleanBtn").onclick = () => document.body.classList.add("clean-mode");
+  $("cleanExit").onclick = () => document.body.classList.remove("clean-mode");
+  $("restartBtn").onclick = resetToHome;
+  $("nextVisitorBtn").onclick = resetToHome;
+
+  // Keyboard shortcuts during quiz (1-4 / A-D)
+  document.addEventListener("keydown", e => {
+    const quizActive = !$("quiz").hidden;
+    if (!quizActive) return;
+    const tag = document.activeElement?.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+    const key = e.key.toLowerCase();
+    const map = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+    if (key in map) {
+      const btn = $("options").children[map[key]];
+      if (btn) {
+        e.preventDefault();
+        btn.click();
+      }
+    } else if (key === "backspace") {
+      e.preventDefault();
+      $("backBtn").click();
+    }
+  });
+}
+
+function init() {
+  document.querySelectorAll(".q-count").forEach(el => {
+    el.textContent = engine.baseQuestionCount;
+  });
+
+  if (AudioFX.muted) {
+    $("muteBtn").textContent = "🔇";
+    $("muteBtn").setAttribute("aria-label", "Nyalakan suara");
+  }
+
+  if (isBoothMode) {
+    document.body.classList.add("booth-mode");
+    $("boothBadge").hidden = false;
+    $("boothBar").hidden = false;
+  }
+
+  bindEvents();
+
+  const sharedId = params.get("r");
+  if (sharedId) {
+    const sharedTrack = params.get("t") || "SNBP";
+    const sharedName = params.get("n") || "Diponegoro Muda";
+    const sharedPct = Number(params.get("p")) || 88;
+    const sharedResult = buildResultFromId(sharedId, {
+      matchPercent: sharedPct,
+      track: sharedTrack,
+      scope: "all"
+    });
+    if (sharedResult) {
+      nickname = sharedName;
+      track = sharedTrack;
+      primaryResult = sharedResult;
+      displayResult(sharedResult, { celebrate: false });
+      return;
+    }
+  }
+
+  renderHistory();
+}
+
+init();
