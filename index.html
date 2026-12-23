@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,800;1,9..144,900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261223">
-  <script type="module" src="js/app.js?v=20261223"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261224">
+  <script type="module" src="js/app.js?v=20261224"></script>
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -34,6 +34,9 @@
       </a>
       <div class="topbar-right">
         <span id="boothBadge" class="booth-badge" hidden>BOOTH MODE</span>
+        <button id="historyBtn" class="pill-btn" type="button" aria-label="Cek riwayat quest">
+          <span>🕘</span><span class="pill-btn-text">Riwayat</span><b id="historyCount" class="count-dot" hidden>0</b>
+        </button>
         <button id="muteBtn" class="icon-btn" type="button" aria-label="Matikan suara">🔊</button>
       </div>
     </header>
@@ -204,6 +207,24 @@
       <div id="boothBar" class="booth-bar" hidden>
         <button id="nextVisitorBtn" class="primary" type="button">Peserta Berikutnya <span>→</span></button>
       </div>
+    </section>
+
+    <section id="historyScreen" class="screen" hidden>
+      <p class="eyebrow">RIWAYAT QUEST</p>
+      <h1>Catatan <em>perjalananmu.</em></h1>
+      <p class="lede">Tersimpan otomatis di perangkat ini (maks. 10 hasil terakhir). Klik salah satu untuk membuka kartu hasil lengkapnya.</p>
+      <div class="panel history-panel">
+        <div class="history-toolbar">
+          <strong id="historySummary">0 hasil tersimpan</strong>
+          <button id="clearAllHistoryBtn" class="clear-btn dark" type="button" hidden>Hapus semua</button>
+        </div>
+        <div id="historyList" class="history-list"></div>
+        <div id="historyEmpty" class="history-empty" hidden>
+          <p>Belum ada riwayat quest di perangkat ini.</p>
+          <button id="historyStartBtn" class="primary" type="button">Mulai Quest <span>→</span></button>
+        </div>
+      </div>
+      <button id="historyBackBtn" class="text-btn" type="button">← Kembali</button>
     </section>
   </main>
 

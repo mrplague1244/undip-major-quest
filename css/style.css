@@ -32,6 +32,9 @@ background-size:520px 420px;animation:twinkle 5s ease-in-out infinite alternate}
 .brand img{width:42px;height:42px;object-fit:contain;filter:drop-shadow(0 2px 6px #0006)}
 .icon-btn{width:48px;border:1px solid #ffffff40;border-radius:50%;background:#ffffff1f;backdrop-filter:blur(6px);color:#fff}
 .icon-btn:hover{background:#ffffff38}
+.pill-btn{display:inline-flex;align-items:center;gap:7px;padding:0 14px;border:1px solid #ffffff40;border-radius:99px;background:#ffffff1f;backdrop-filter:blur(6px);color:#fff;font-size:13px;font-weight:800}
+.pill-btn:hover{background:#ffffff38}
+.count-dot{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:var(--gold);color:#1d1a0e;font-size:11px;font-weight:900;line-height:1}
 .screen{padding:20px 0 16px;animation:enter .4s ease both}
 [hidden]{display:none!important}
 @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -74,9 +77,28 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 #home .history{width:100%;max-width:440px;margin-top:22px;color:#fff;font-size:13px;font-weight:600;text-shadow:0 1px 8px #000b}
 .history-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid #ffffff40}
 .clear-btn{min-height:28px;border:0;background:none;color:#fde9a8;font-size:12px;font-weight:700;text-decoration:underline;padding:0}
-.history-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed #ffffff33;text-align:left}
+.clear-btn.dark{color:var(--teal);text-shadow:none}
+.history-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 8px;border:0;border-bottom:1px dashed #ffffff33;background:none;color:#fff;text-align:left;border-radius:8px;min-height:42px}
+.history-row:hover{background:#ffffff14}
 .history-row b{color:var(--gold)}
 .history-row small{opacity:.75;white-space:nowrap}
+
+#historyScreen{max-width:680px;margin:0 auto;text-align:center}
+#historyScreen>.lede{margin-inline:auto}
+.history-panel{text-align:left;padding:22px 20px;margin-top:22px}
+.history-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px dashed #d4c28a;color:var(--navy);font-size:14px}
+.history-list{display:grid;gap:10px;margin-top:14px}
+.history-item{display:flex;align-items:stretch;gap:8px}
+.history-open{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:13px 14px;border-radius:14px;background:#fffdf4;border:2px solid #dcc98f;color:var(--navy)}
+.history-open:hover{border-color:var(--teal);background:#f1f9fb}
+.history-info{min-width:0}
+.history-info strong{display:block;font-size:15px;line-height:1.25}
+.history-meta{display:block;margin-top:4px;font-size:12px;font-weight:600;color:var(--muted)}
+.history-score{flex:0 0 auto;padding:5px 10px;border-radius:99px;background:var(--navy);color:var(--gold);font-size:13px;font-weight:900}
+.history-del{flex:0 0 44px;min-height:44px;border-radius:12px;border:1.5px solid #e2d1a0;background:#f7efd4;color:#7c2d12;font-size:18px;font-weight:800;line-height:1}
+.history-del:hover{background:#fee2e2;border-color:#fca5a5}
+.history-empty{text-align:center;padding:18px 8px 6px;color:var(--muted);font-weight:600}
+.history-empty .primary{max-width:280px;margin:14px auto 0}
 
 /* ===== Kuis ===== */
 #quiz{max-width:800px;margin:0 auto}
@@ -265,5 +287,6 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 #result>.booth-bar{grid-column:2;grid-row:5;align-self:start}
 }
 @media(max-width:640px){.kbd-hint{display:none}}
+@media(max-width:440px){.pill-btn-text{display:none}.pill-btn{padding:0 12px}}
 @media(max-width:380px){.brand span{display:none}#setup .panel{padding:24px 18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

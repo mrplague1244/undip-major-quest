@@ -225,15 +225,19 @@ function buildDynamicReason(major, topTraits) {
   return `Profilmu paling menonjol di ${joiner}. ${major.reasonTemplate}`;
 }
 
-export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", scope = "all" } = {}) {
+export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", scope = "all", userVector = null } = {}) {
   const major = MAJORS.find(m => m.id === majorId);
   if (!major) return null;
+
+  const hasCustomVec = userVector && typeof userVector === "object" && TRAIT_ORDER.some(k => (userVector[k] || 0) > 0);
+  const refVec = hasCustomVec ? userVector : major.traits;
+  const maxVal = Math.max(1, ...TRAIT_ORDER.map(k => refVec[k] || 0));
 
   const traitProfile = TRAIT_ORDER
     .map(id => ({
       ...TRAITS[id],
-      raw: major.traits[id] || 0,
-      percent: Math.round(((major.traits[id] || 0) / 5) * 100)
+      raw: refVec[id] || 0,
+      percent: Math.round(((refVec[id] || 0) / maxVal) * 100)
     }))
     .sort((a, b) => b.raw - a.raw)
     .slice(0, 5);
@@ -241,7 +245,7 @@ export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", 
   const runners = MAJORS
     .filter(m => m.id !== major.id && (!String(track).startsWith("IUP") || m.hasIUP))
     .map(m => {
-      const sim = cosine(major.traits, m.traits);
+      const sim = cosine(refVec, m.traits);
       return {
         ...m,
         similarity: sim,
@@ -251,16 +255,18 @@ export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", 
     .sort((a, b) => b.similarity - a.similarity)
     .slice(0, 3);
 
+  const topTraits = traitProfile.filter(t => t.raw > 0).slice(0, 3);
+
   return {
     top: major,
     matchPercent: Math.min(99, Math.max(55, Number(matchPercent) || 90)),
     runners,
     traitProfile,
-    topTraits: traitProfile.filter(t => t.raw > 0).slice(0, 3),
-    dynamicReason: major.reasonTemplate,
+    topTraits,
+    dynamicReason: hasCustomVec ? buildDynamicReason(major, topTraits) : major.reasonTemplate,
     isIupFiltered: String(track).startsWith("IUP"),
     clusterName: CLUSTERS[major.cluster]?.name || "",
-    userVector: { ...major.traits },
+    userVector: { ...refVec },
     scope,
     track
   };
