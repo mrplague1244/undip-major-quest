@@ -884,9 +884,10 @@ function renderTrackInsights(major, selectedTrack) {
           <div class="ti-metric-label">Jalur mandiri</div>
           <div class="ti-metric-val">${info.um.isVokasi ? "UM Vokasi / JPSV" : "UM S1 UNDIP"}</div>
         </div>
-        <span class="ti-tier ${info.um.tier.cls}">SNBT: ${escapeHtml(info.um.tier.label)}</span>
+        <span class="ti-tier tier-mid">${info.um.isVokasi ? "D4 Vokasi" : "S1 Sarjana"}</span>
       </div>
       <p class="ti-note">${escapeHtml(info.um.note)}</p>
+      <p class="ti-disclaimer">*Kuota &amp; keketatan jalur UM dirilis terpisah oleh PMB UNDIP (tidak menggunakan data SNPMB/SNBT).</p>
     `;
     portalBtn.href = OFFICIAL_PORTALS.pmb.url;
     portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.pmb.label}`;
