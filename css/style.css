@@ -180,7 +180,7 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 .match{display:flex;align-items:center;gap:16px;margin-bottom:20px}
 .match strong{flex:0 0 auto;display:grid;place-items:center;width:90px;height:90px;border-radius:50%;font-family:Fraunces,serif;font-size:30px;font-weight:900;color:var(--gold);background:var(--navy);box-shadow:0 0 0 5px var(--paper),0 0 0 8px var(--gold),0 8px 18px #002b5b55;rotate:-5deg}
 .match span{display:block;font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--muted)}
-.persona-pill{display:inline-block;margin:6px 0 0;padding:6px 13px;border-radius:99px;background:var(--navy);color:#FDE68A;font-size:14px;font-weight:800;line-height:1.3}
+.result-card .persona-pill{display:inline-block;margin:6px 0 0;padding:6px 13px;border-radius:99px;background:var(--navy);color:#FDE68A;font-size:14px;font-weight:800;line-height:1.3}
 .result-card h2{font-weight:900;font-size:clamp(28px,4.5vw,40px);line-height:1.08;color:var(--navy);margin:0 0 8px}
 .result-card p{line-height:1.6;color:var(--muted);margin:0}
 .result-card #resultTagline{color:var(--teal);font-weight:800;font-style:italic;font-family:Fraunces,Georgia,serif;font-size:18px}
