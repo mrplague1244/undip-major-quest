@@ -4,6 +4,27 @@ import { TRAITS, TRAIT_ORDER } from "./data/traits.js";
 
 const zeroVector = () => Object.fromEntries(TRAIT_ORDER.map(k => [k, 0]));
 
+// Hitung paparan bobot maksimum tiap trait di bank soal utama untuk normalisasi yang adil.
+const TRAIT_EXPOSURE = (() => {
+  const exp = zeroVector();
+  for (const q of QUESTIONS) {
+    const maxPerTrait = zeroVector();
+    for (const o of q.options) {
+      for (const [k, v] of Object.entries(o.traits || {})) {
+        if (v > maxPerTrait[k]) maxPerTrait[k] = v;
+      }
+    }
+    for (const k of TRAIT_ORDER) exp[k] += maxPerTrait[k];
+  }
+  return exp;
+})();
+
+function vectorMean(v) {
+  let s = 0;
+  for (const k of TRAIT_ORDER) s += v[k] || 0;
+  return s / TRAIT_ORDER.length;
+}
+
 function dot(a, b) {
   let s = 0;
   for (const k of TRAIT_ORDER) s += (a[k] || 0) * (b[k] || 0);
@@ -23,6 +44,43 @@ function cosine(a, b) {
   return dot(a, b) / (na * nb);
 }
 
+/**
+ * Pearson / mean-centered cosine similarity.
+ * Menghilangkan bias matematis "centroid" yang sebelumnya menguntungkan jurusan ber-trait banyak (4+)
+ * dan merugikan jurusan fokus (2 trait).
+ */
+function centeredCosine(a, b) {
+  const ma = vectorMean(a);
+  const mb = vectorMean(b);
+  let num = 0;
+  let da = 0;
+  let db = 0;
+  for (const k of TRAIT_ORDER) {
+    const xa = (a[k] || 0) - ma;
+    const xb = (b[k] || 0) - mb;
+    num += xa * xb;
+    da += xa * xa;
+    db += xb * xb;
+  }
+  if (!da || !db) return 0;
+  return num / Math.sqrt(da * db);
+}
+
+/**
+ * Normalisasi vektor minat user berdasarkan paparan maksimum tiap trait di bank soal
+ * sehingga dimensi yang jarang muncul memiliki bobot setara dengan yang sering muncul.
+ */
+function normalizeUserVector(rawVector) {
+  // Tambahan kecil untuk mengurangi lonjakan variansi pada trait yang lebih sering muncul di 1 opsi bernilai tinggi
+  const out = zeroVector();
+  const avgExp = TRAIT_ORDER.reduce((s, k) => s + (TRAIT_EXPOSURE[k] || 1), 0) / TRAIT_ORDER.length;
+  for (const k of TRAIT_ORDER) {
+    const exp = Math.max(TRAIT_EXPOSURE[k] || 1, avgExp * 0.88);
+    out[k] = (rawVector[k] || 0) / exp;
+  }
+  return out;
+}
+
 function seededHash(str) {
   let h = 2166136261;
   for (const c of str) {
@@ -37,7 +95,10 @@ function seededHash(str) {
   return h >>> 0;
 }
 
-function toRankedMajors(userVector, { scope = "all", track = "SNBP", degree = "all", seed = "" } = {}) {
+function toRankedMajors(
+  userVector,
+  { scope = "all", track = "SNBP", degree = "all", seed = "", bonusScores = {}, useNormalized = true } = {}
+) {
   const isIup = String(track).startsWith("IUP");
   const eligible = MAJORS.filter(m => {
     if (isIup && !m.hasIUP) return false;
@@ -46,17 +107,21 @@ function toRankedMajors(userVector, { scope = "all", track = "SNBP", degree = "a
   });
 
   const pool = eligible.length ? eligible : MAJORS.filter(m => degree === "all" || m.degree === degree);
-  const maxTraitVal = Math.max(1, ...TRAIT_ORDER.map(k => userVector[k] || 0));
+  const evalVec = useNormalized ? normalizeUserVector(userVector) : userVector;
+  const maxTraitVal = Math.max(0.0001, ...TRAIT_ORDER.map(k => evalVec[k] || 0));
 
   const ranked = pool
     .map(m => {
-      const sim = cosine(userVector, m.traits);
-      const psdkuBoost = scope === "all" && m.psdku?.length ? 0 : 0;
-      const score = sim + psdkuBoost;
+      // Kombinasi korelasi bentuk profil (Pearson / mean-centered) + bonus klarifikasi adaptif
+      const corr = centeredCosine(evalVec, m.traits); // [-1, 1]
+      const sim01 = (corr + 1) / 2; // [0, 1]
+      const bonus = bonusScores[m.id] || 0;
+      const score = sim01 + bonus;
       return {
         major: m,
         similarity: score,
-        matchPercent: Math.min(98, Math.max(58, Math.round(52 + score * 46))),
+        rawCorr: corr,
+        matchPercent: Math.min(98, Math.max(54, Math.round(48 + Math.max(0, corr) * 44 + Math.min(0.18, bonus) * 35))),
         tie: seededHash(seed + "|" + m.id)
       };
     })
@@ -65,40 +130,48 @@ function toRankedMajors(userVector, { scope = "all", track = "SNBP", degree = "a
   const traitProfile = TRAIT_ORDER.map(id => ({
     ...TRAITS[id],
     raw: userVector[id] || 0,
-    percent: Math.round(((userVector[id] || 0) / maxTraitVal) * 100)
-  })).sort((a, b) => b.raw - a.raw || a.id.localeCompare(b.id));
+    percent: Math.round(((evalVec[id] || 0) / maxTraitVal) * 100)
+  })).sort((a, b) => b.percent - a.percent || b.raw - a.raw || a.id.localeCompare(b.id));
 
   return { ranked, traitProfile };
 }
 
 /**
- * Buat 1 pertanyaan penentu adaptif saat selisih skor 2 kandidat teratas terlalu tipis
- * setelah 12 pertanyaan utama selesai.
+ * Buat pertanyaan klarifikasi adaptif berbasis perbandingan langsung antar kandidat teratas
+ * (memanfaatkan mata kuliah khas & prospek karier unik agar akurat layaknya sesi konseling psikolog).
  */
-function buildTieBreaker(topA, topB) {
-  const diffs = TRAIT_ORDER
-    .map(k => ({ k, diff: (topA.major.traits[k] || 0) - (topB.major.traits[k] || 0) }))
-    .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
-
-  const aTrait = diffs.find(d => d.diff > 0)?.k || TRAIT_ORDER.find(k => (topA.major.traits[k] || 0) > 0) || "tech";
-  const bTrait = diffs.find(d => d.diff < 0)?.k || TRAIT_ORDER.find(k => (topB.major.traits[k] || 0) > 0 && k !== aTrait) || "people";
+function buildAdaptiveQuestion(candidates, stepIndex = 1) {
+  const uniq = [];
+  const seen = new Set();
+  for (const c of candidates) {
+    if (!seen.has(c.major.id)) {
+      seen.add(c.major.id);
+      uniq.push(c.major);
+    }
+  }
+  const picked = uniq.slice(0, stepIndex === 1 ? 4 : 2);
+  const label = stepIndex === 1 ? "KLARIFIKASI FOKUS" : "PENENTU AKHIR";
+  const text = stepIndex === 1
+    ? "Supaya prediksinya super presisi, dari 4 aktivitas kuliah & karier ini mana yang paling bikin kamu antusias?"
+    : "Dua arah ini paling dekat dengan profilmu. Kalau harus memilih fokus utamamu nanti…";
 
   return {
-    chapter: "BAB FINAL · PENENTU",
-    badge: "PERTANYAAN PENENTU",
+    chapter: "BAB FINAL · ADAPTIF",
+    badge: label,
+    isAdaptive: true,
     isTieBreaker: true,
-    text: "Dua arah ini sama-sama nyambung sama kamu. Kalau harus milih satu fokus buat kuliah nanti…",
-    options: [
-      {
-        text: `${TRAITS[aTrait].icon} Lebih condong ke ${TRAITS[aTrait].label}`,
-        traits: { [aTrait]: 3 }
-      },
-      {
-        text: `${TRAITS[bTrait].icon} Lebih condong ke ${TRAITS[bTrait].label}`,
-        traits: { [bTrait]: 3 }
-      }
-    ]
+    text,
+    options: picked.map(m => ({
+      text: `${m.keyCourses[0]} → ${m.careerPaths[0]}`,
+      bonus: { [m.id]: stepIndex === 1 ? 0.14 : 0.22 },
+      traits: pickTopTraitBoost(m.traits)
+    }))
   };
+}
+
+function pickTopTraitBoost(traits) {
+  const top = Object.entries(traits || {}).sort((a, b) => b[1] - a[1])[0];
+  return top ? { [top[0]]: 1 } : {};
 }
 
 export class QuestEngine {
@@ -110,8 +183,9 @@ export class QuestEngine {
     this.state = {
       index: 0,
       traits: zeroVector(),
+      bonusScores: {},
       answers: [],
-      extraQuestion: null,
+      adaptiveQuestions: [],
       history: [],
       scope,
       track,
@@ -122,7 +196,7 @@ export class QuestEngine {
   }
 
   get totalQuestions() {
-    return QUESTIONS.length + (this.state.extraQuestion ? 1 : 0);
+    return QUESTIONS.length + this.state.adaptiveQuestions.length;
   }
 
   get baseQuestionCount() {
@@ -131,24 +205,26 @@ export class QuestEngine {
 
   current() {
     if (this.state.index < QUESTIONS.length) return QUESTIONS[this.state.index];
-    if (this.state.extraQuestion && this.state.index === QUESTIONS.length) {
-      return this.state.extraQuestion;
-    }
-    return null;
+    const adIdx = this.state.index - QUESTIONS.length;
+    return this.state.adaptiveQuestions[adIdx] || null;
   }
 
   answer(option) {
     const snap = JSON.parse(JSON.stringify({
       index: this.state.index,
       traits: this.state.traits,
+      bonusScores: this.state.bonusScores,
       answers: this.state.answers,
-      extraQuestion: this.state.extraQuestion,
+      adaptiveQuestions: this.state.adaptiveQuestions,
       seenGate: this.state.seenGate
     }));
     this.state.history.push(snap);
 
     for (const [k, v] of Object.entries(option.traits || {})) {
       this.state.traits[k] = (this.state.traits[k] || 0) + v;
+    }
+    for (const [id, b] of Object.entries(option.bonus || {})) {
+      this.state.bonusScores[id] = (this.state.bonusScores[id] || 0) + b;
     }
     this.state.answers.push(option.text);
     this.state.index++;
@@ -159,15 +235,36 @@ export class QuestEngine {
       return "gate";
     }
 
-    if (this.state.index === QUESTIONS.length && !this.state.extraQuestion) {
+    // Tahap adaptif 1: selalu tampilkan klarifikasi fokus setelah soal utama selesai
+    if (this.state.index === QUESTIONS.length && this.state.adaptiveQuestions.length === 0) {
       const { ranked } = toRankedMajors(this.state.traits, {
         scope: this.state.scope,
         track: this.state.track,
         degree: this.state.degree,
+        bonusScores: this.state.bonusScores,
         seed: this.state.answers.join("|")
       });
-      if (ranked.length >= 2 && ranked[0].similarity - ranked[1].similarity < 0.03) {
-        this.state.extraQuestion = buildTieBreaker(ranked[0], ranked[1]);
+      if (ranked.length >= 2) {
+        this.state.adaptiveQuestions.push(buildAdaptiveQuestion(ranked.slice(0, 4), 1));
+        return "question";
+      }
+      return "result";
+    }
+
+    // Tahap adaptif 2: bila 2 kandidat teratas masih sangat ketat, tambahkan 1 penentu akhir
+    if (
+      this.state.index === QUESTIONS.length + 1 &&
+      this.state.adaptiveQuestions.length === 1
+    ) {
+      const { ranked } = toRankedMajors(this.state.traits, {
+        scope: this.state.scope,
+        track: this.state.track,
+        degree: this.state.degree,
+        bonusScores: this.state.bonusScores,
+        seed: this.state.answers.join("|")
+      });
+      if (ranked.length >= 2 && ranked[0].similarity - ranked[1].similarity < 0.06) {
+        this.state.adaptiveQuestions.push(buildAdaptiveQuestion(ranked.slice(0, 2), 2));
         return "question";
       }
       return "result";
@@ -187,14 +284,21 @@ export class QuestEngine {
   }
 
   topTrait() {
+    const normVec = normalizeUserVector(this.state.traits);
     return TRAIT_ORDER
-      .map(id => ({ ...TRAITS[id], score: this.state.traits[id] || 0 }))
+      .map(id => ({ ...TRAITS[id], score: normVec[id] || 0 }))
       .sort((a, b) => b.score - a.score)[0];
   }
 
   result(scope = this.state.scope, track = this.state.track, degree = this.state.degree) {
     const seed = this.state.answers.join("|");
-    const { ranked, traitProfile } = toRankedMajors(this.state.traits, { scope, track, degree, seed });
+    const { ranked, traitProfile } = toRankedMajors(this.state.traits, {
+      scope,
+      track,
+      degree,
+      bonusScores: this.state.bonusScores,
+      seed
+    });
     const topEntry = ranked[0];
     const runners = ranked.slice(1, 4).map(r => ({
       ...r.major,
@@ -235,26 +339,28 @@ export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", 
 
   const hasCustomVec = userVector && typeof userVector === "object" && TRAIT_ORDER.some(k => (userVector[k] || 0) > 0);
   const refVec = hasCustomVec ? userVector : major.traits;
-  const maxVal = Math.max(1, ...TRAIT_ORDER.map(k => refVec[k] || 0));
+  const evalVec = hasCustomVec ? normalizeUserVector(refVec) : refVec;
+  const maxVal = Math.max(0.0001, ...TRAIT_ORDER.map(k => evalVec[k] || 0));
 
   const traitProfile = TRAIT_ORDER
     .map(id => ({
       ...TRAITS[id],
       raw: refVec[id] || 0,
-      percent: Math.round(((refVec[id] || 0) / maxVal) * 100)
+      percent: Math.round(((evalVec[id] || 0) / maxVal) * 100)
     }))
-    .sort((a, b) => b.raw - a.raw)
+    .sort((a, b) => b.percent - a.percent || b.raw - a.raw)
     .slice(0, 5);
 
-  const runnerRef = runnersBy === "major" ? major.traits : refVec;
+  const runnerRef = runnersBy === "major" ? major.traits : evalVec;
   const runners = MAJORS
     .filter(m => m.id !== major.id && (!String(track).startsWith("IUP") || m.hasIUP))
     .map(m => {
-      const sim = cosine(runnerRef, m.traits);
+      const corr = centeredCosine(runnerRef, m.traits);
+      const sim01 = (corr + 1) / 2;
       return {
         ...m,
-        similarity: sim,
-        matchPercent: Math.min(96, Math.max(58, Math.round(52 + sim * 44)))
+        similarity: sim01,
+        matchPercent: Math.min(96, Math.max(54, Math.round(48 + Math.max(0, corr) * 46)))
       };
     })
     .sort((a, b) => b.similarity - a.similarity)
@@ -274,7 +380,7 @@ export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", 
 
   return {
     top: major,
-    matchPercent: Math.min(99, Math.max(55, Number(matchPercent) || 90)),
+    matchPercent: Math.min(99, Math.max(54, Number(matchPercent) || 90)),
     runners,
     traitProfile,
     majorTraits,
@@ -332,11 +438,12 @@ export function getTrackChecklist(track = "SNBP") {
 export function matchMajor(userVector, majorId) {
   const major = MAJORS.find(m => m.id === majorId);
   if (!major) return null;
-  const sim = cosine(userVector || major.traits, major.traits);
+  const evalVec = userVector ? normalizeUserVector(userVector) : major.traits;
+  const corr = centeredCosine(evalVec, major.traits);
   return {
     major,
-    similarity: sim,
-    matchPercent: Math.min(98, Math.max(52, Math.round(52 + sim * 46)))
+    similarity: (corr + 1) / 2,
+    matchPercent: Math.min(98, Math.max(52, Math.round(48 + Math.max(0, corr) * 48)))
   };
 }
 
@@ -385,4 +492,4 @@ export function buildShareUrl(result, nickname, track) {
   return url.toString();
 }
 
-export { MAJORS, CLUSTERS, QUESTIONS, TRAITS, TRAIT_ORDER, cosine, toRankedMajors };
+export { MAJORS, CLUSTERS, QUESTIONS, TRAITS, TRAIT_ORDER, TRAIT_EXPOSURE, cosine, centeredCosine, normalizeUserVector, toRankedMajors };
