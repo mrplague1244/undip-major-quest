@@ -1053,7 +1053,7 @@ const MAJOR_URLS = {
   teknik_perkapalan: "https://perkapalan.ft.undip.ac.id",
   teknik_geologi: "https://geologi.ft.undip.ac.id",
   teknik_geodesi: "https://geodesi.ft.undip.ac.id",
-  teknik_komputer: "https://tekkom.ft.undip.ac.id",
+  teknik_komputer: "https://tekkom.undip.ac.id/",
   // FSM
   matematika: "https://math.fsm.undip.ac.id",
   biologi: "https://bio.fsm.undip.ac.id",
@@ -1063,10 +1063,9 @@ const MAJOR_URLS = {
   informatika: "https://if.fsm.undip.ac.id",
   bioteknologi: "https://biotek.fsm.undip.ac.id",
   // FEB
-  manajemen: "https://manajemen.feb.undip.ac.id",
-  ekonomi: "https://iesp.feb.undip.ac.id",
-  ekonomi_islam: "https://ekis.feb.undip.ac.id",
-  bisnis_digital: "https://bisnisdigital.feb.undip.ac.id",
+  ekonomi: "https://ie.undip.ac.id/",
+  ekonomi_islam: "https://ekis.undip.ac.id/",
+  bisnis_digital: "https://bisnisdigital.undip.ac.id/",
   // FISIP
   ilmu_pemerintahan: "https://pemerintahan.fisip.undip.ac.id",
   ilmu_komunikasi: "https://komunikasi.fisip.undip.ac.id",
@@ -1076,7 +1075,6 @@ const MAJOR_URLS = {
   antropologi_sosial: "https://antropologi.fib.undip.ac.id",
   // FK
   ilmu_gizi: "https://gizi.fk.undip.ac.id",
-  farmasi: "https://farmasi.fk.undip.ac.id",
   // FPP
   peternakan: "https://peternakan.fpp.undip.ac.id",
   teknologi_pangan: "https://tp.fpp.undip.ac.id",
