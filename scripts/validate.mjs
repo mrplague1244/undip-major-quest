@@ -6,9 +6,11 @@ import {
   toRankedMajors,
   buildResultFromId,
   cosine,
+  centeredCosine,
   compareMajors,
   matchMajor,
-  getTrackChecklist
+  getTrackChecklist,
+  TRAIT_EXPOSURE
 } from "../js/engine.js";
 import { getMajorTrackInsights } from "../js/data/trackInsights.js";
 
@@ -79,16 +81,16 @@ QUESTIONS.forEach((q, idx) => {
 // 4. Verify every major wins when given its own exact trait profile
 const selfMatchFail = [];
 for (const m of MAJORS) {
-  const { ranked } = toRankedMajors(m.traits, { scope: "all", track: "SNBP", seed: m.id });
+  const { ranked } = toRankedMajors(m.traits, { scope: "all", track: "SNBP", seed: m.id, useNormalized: false });
   if (ranked[0].major.id !== m.id) {
     selfMatchFail.push(`${m.id} lost to ${ranked[0].major.id} (${ranked[0].similarity.toFixed(3)})`);
   }
 }
 if (selfMatchFail.length) errors.push(`Self-match failures: ${selfMatchFail.join("; ")}`);
 
-// 5. Monte Carlo random quiz simulation (25,000 runs)
+// 5. Monte Carlo random quiz simulation (30,000 runs)
 const winCounts = Object.fromEntries(MAJORS.map(m => [m.id, 0]));
-const RUNS = 25000;
+const RUNS = 30000;
 let rng = 123456789;
 const rand = () => {
   rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0;
@@ -107,6 +109,9 @@ for (let i = 0; i < RUNS; i++) {
 
 const unreachable = MAJORS.filter(m => winCounts[m.id] === 0).map(m => m.id);
 const sortedWins = Object.entries(winCounts).sort((a, b) => b[1] - a[1]);
+const maxWins = sortedWins[0][1];
+const minWins = sortedWins[sortedWins.length - 1][1];
+const fairnessRatio = minWins > 0 ? (maxWins / minWins).toFixed(1) : "inf";
 
 // 6. Test QuestEngine flow + IUP filter
 const eng = new QuestEngine();
@@ -180,8 +185,10 @@ console.log(`Majors: ${MAJORS.length} (with ${MAJORS.filter(m => m.psdku?.length
 console.log(`IUP Majors: ${MAJORS.filter(m => m.hasIUP).length}`);
 console.log(`Questions: ${QUESTIONS.length}`);
 console.log(`Trait question weight totals:`, questionTraitTotals);
-console.log(`Monte Carlo (${RUNS} runs): ${MAJORS.length - unreachable.length}/${MAJORS.length} majors reachable`);
+console.log(`Trait max exposure:`, TRAIT_EXPOSURE);
+console.log(`Monte Carlo (${RUNS} runs): ${MAJORS.length - unreachable.length}/${MAJORS.length} majors reachable | max/min ratio: ${fairnessRatio}x (max=${maxWins}, min=${minWins})`);
 console.log(`Top 5 winners:`, sortedWins.slice(0, 5));
+console.log(`Bottom 5 winners:`, sortedWins.slice(-5));
 if (unreachable.length) console.log(`Never won in random sampling (${unreachable.length}):`, unreachable);
 if (warnings.length) {
   console.log(`\nWarnings (${warnings.length}):`);

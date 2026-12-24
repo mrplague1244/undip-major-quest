@@ -71,7 +71,7 @@ const S1_MAJORS = [
     keyCourses: ["Introduction to Literary Studies", "English Linguistics", "Postcolonial Literature"],
     careerPaths: ["Editor Bahasa", "Content Writer", "Penerjemah"],
     starterPack: ["Kamus favorit", "Watchlist film bersubtitle", "Buku karya klasik", "Teman ngobrol bahasa Inggris"],
-    traits: { people: 5, biz: 3, spatial: 1 }
+    traits: { people: 5, biz: 2, law: 2, spatial: 1 }
   },
   {
     id: "sejarah",
@@ -131,7 +131,7 @@ const S1_MAJORS = [
     keyCourses: ["Tata Bahasa Jepang", "Percakapan Bahasa Jepang", "Masyarakat dan Budaya Jepang"],
     careerPaths: ["Penerjemah Jepang", "Staf Hubungan Internasional", "Spesialis Konten Jepang"],
     starterPack: ["Aplikasi hafalan kanji", "Drama dan anime tanpa subtitle", "Kamus Jepang-Indonesia", "Teman latihan ngobrol"],
-    traits: { people: 5, biz: 2, spatial: 1, tech: 1 }
+    traits: { people: 5, biz: 1, spatial: 2, tech: 1 }
   },
   {
     id: "administrasi_publik",
@@ -177,7 +177,7 @@ const S1_MAJORS = [
     keyCourses: ["Teori Politik", "Pemerintahan Daerah", "Demokrasi dan Pemilu"],
     careerPaths: ["Analis Politik", "Staf Pemerintahan", "Peneliti Demokrasi"],
     starterPack: ["Berita politik tiap pagi", "Catatan analisis kebijakan", "Skill public speaking", "Jaringan organisasi"],
-    traits: { law: 5, people: 4, biz: 1 }
+    traits: { law: 5, people: 3, biz: 2, finance: 1 }
   },
   {
     id: "ilmu_komunikasi",
@@ -192,7 +192,7 @@ const S1_MAJORS = [
     keyCourses: ["Teori Komunikasi", "Jurnalistik", "Komunikasi Strategis"],
     careerPaths: ["Public Relations Officer", "Jurnalis", "Social Media Strategist"],
     starterPack: ["Kamera atau HP andalan", "Software editing", "Akun portofolio konten", "Ide kampanye receh tapi cerdas"],
-    traits: { people: 5, biz: 3, tech: 2 }
+    traits: { people: 5, biz: 3, tech: 3, spatial: 1 }
   },
   {
     id: "hubungan_internasional",
@@ -207,7 +207,7 @@ const S1_MAJORS = [
     keyCourses: ["Diplomasi & Negosiasi", "Politik Internasional", "Ekonomi Politik Global"],
     careerPaths: ["Diplomat / Kemenlu", "Analis Risiko Global", "Spesialis Organisasi Internasional"],
     starterPack: ["Berita internasional harian", "Simulasi sidang PBB (MUN)", "Bahasa asing mantap", "Peta dunia di dinding"],
-    traits: { law: 4, people: 4, biz: 2 }
+    traits: { law: 4, people: 5, biz: 2, tech: 1 }
   },
   {
     id: "psikologi",
@@ -453,7 +453,7 @@ const S1_MAJORS = [
     keyCourses: ["Kristalografi dan Mineralogi", "Geologi Struktur", "Sedimentologi"],
     careerPaths: ["Geologist", "Geotechnical Consultant", "Eksplorasi Geothermal"],
     starterPack: ["Palu geologi", "Kompas geologi", "Sepatu lapangan", "Stamina kuat"],
-    traits: { nature: 5, science: 4, spatial: 3 }
+    traits: { nature: 5, science: 4, spatial: 3, build: 1 }
   },
   {
     id: "teknik_geodesi",
@@ -817,7 +817,7 @@ const S1_MAJORS = [
     keyCourses: ["Biologi Laut", "Ekologi Laut Tropis", "Konservasi Sumber Daya Laut"],
     careerPaths: ["Marine Ecologist", "Coastal Resource Officer", "Peneliti Kelautan"],
     starterPack: ["Alat snorkel atau selam", "Catatan lapangan", "Sunblock", "Peduli ekosistem laut"],
-    traits: { nature: 5, science: 3, spatial: 2 }
+    traits: { nature: 5, science: 3, health: 1, spatial: 1 }
   },
   {
     id: "oseanografi",
@@ -882,7 +882,7 @@ const D4_MAJORS = [
     keyCourses: ["CAD/CAM Terapan", "Perancangan Elemen Mesin", "Teknologi Manufaktur"],
     careerPaths: ["Mechanical Designer", "Drafter & CAD Specialist", "Manufacturing Engineer"],
     starterPack: ["Jangka sorong digital", "Software SolidWorks/AutoCAD", "Wearpack bengkel", "Ketelitian milimeter"],
-    traits: { applied: 5, build: 5, spatial: 3 }
+    traits: { applied: 5, build: 5, spatial: 2, tech: 1 }
   },
   {
     id: "d4_tro",
@@ -897,7 +897,7 @@ const D4_MAJORS = [
     keyCourses: ["PLC & Otomasi Industri", "Robotika & Sensor", "Sistem Kendali Terapan"],
     careerPaths: ["Automation Engineer", "PLC Programmer", "Instrumentation Technician"],
     starterPack: ["Board mikrokontroler", "Multimeter digital", "Kabel jumper cadangan", "Laptop debugging"],
-    traits: { applied: 5, tech: 4, build: 4 }
+    traits: { applied: 5, tech: 5, build: 3, science: 1 }
   },
   {
     id: "d4_trkp",
@@ -927,7 +927,7 @@ const D4_MAJORS = [
     keyCourses: ["Instalasi Listrik Industri", "Motor & Transformator", "Sistem Proteksi Tenaga"],
     careerPaths: ["Electrical Maintenance Engineer", "Power Panel Technician", "Supervisor Kelistrikan"],
     starterPack: ["Tang ampere", "Obeng isolasi set", "Sarung tangan safety", "Diagram single line"],
-    traits: { applied: 5, build: 4, tech: 3, health: 1 }
+    traits: { applied: 5, build: 5, tech: 2, health: 1 }
   },
   // Departemen Sipil dan Perencanaan
   {
@@ -958,7 +958,7 @@ const D4_MAJORS = [
     keyCourses: ["Studio Desain Bangunan", "Estimasi Biaya Konstruksi (RAB)", "Pelaksanaan Proyek Sipil"],
     careerPaths: ["Site Supervisor", "Quantity Surveyor / Estimator", "Architectural Drafter"],
     starterPack: ["Tabung gambar", "Helm proyek putih", "Spreadsheet RAB", "Sepatu lapangan"],
-    traits: { applied: 5, spatial: 4, build: 4 }
+    traits: { applied: 5, spatial: 5, build: 4, law: 1 }
   },
   // Departemen Bisnis dan Keuangan
   {
@@ -1005,7 +1005,7 @@ const D4_MAJORS = [
     keyCourses: ["Komunikasi Bisnis Bahasa Asing", "Penerjemahan & Interpreting", "Bahasa untuk Pariwisata & Media"],
     careerPaths: ["Penerjemah / Interpreter", "Corporate Liaison Officer", "Hospitality & Tourism Specialist"],
     starterPack: ["Kamus dwibahasa", "Podcast listening harian", "Kartu kosakata bisnis", "Keberanian ngobrol langsung"],
-    traits: { applied: 5, people: 5, biz: 2 }
+    traits: { applied: 5, people: 5, law: 1, spatial: 1 }
   },
   {
     id: "d4_ih",
@@ -1020,7 +1020,7 @@ const D4_MAJORS = [
     keyCourses: ["Public Relations & Event Management", "Produksi Konten Digital", "Manajemen Informasi & Arsip"],
     careerPaths: ["Public Relations Officer", "Event Organizer / Coordinator", "Social Media & Content Specialist"],
     starterPack: ["Mic clip-on & kamera HP", "Rundown event rapi", "Portfolio konten digital", "Skill MC & negosiasi"],
-    traits: { applied: 5, people: 5, biz: 3, tech: 1 }
+    traits: { applied: 5, people: 4, biz: 4, tech: 2 }
   }
 ];
 

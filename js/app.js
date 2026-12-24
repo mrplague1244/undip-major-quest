@@ -487,7 +487,7 @@ function renderQuestion() {
   const total = engine.totalQuestions;
   const num = engine.state.index + 1;
   $("stageLabel").textContent = q.chapter || "QUEST";
-  $("progressLabel").textContent = `${num} / ${total}`;
+  $("progressLabel").textContent = q.isAdaptive ? `ADAPTIF · ${num} / ${total}` : `${num} / ${total}`;
   $("progressBar").style.width = `${Math.min(100, (num / total) * 100)}%`;
   $("clusterBadge").textContent = q.badge || "PERTANYAAN";
   $("questionText").textContent = q.text;
@@ -549,7 +549,7 @@ function renderQuizResult() {
   }
 
   $("revealTitle").innerHTML = "Memindai <em>minatmu…</em>";
-  $("revealSub").textContent = `Mencocokkan 11 dimensi minat dengan ${MAJORS.length} prodi S1 & D4 Vokasi UNDIP.`;
+  $("revealSub").textContent = `Menganalisis korelasi 11 dimensi minatmu terhadap ${MAJORS.length} prodi UNDIP.`;
   show("reveal");
   clearTimeout(revealTimer);
   revealTimer = setTimeout(() => {
