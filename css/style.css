@@ -253,11 +253,34 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 .cmp-btn{min-height:38px;border:1px solid #d4c28a;border-radius:10px;background:#f7efd4;color:var(--navy);font-size:12.5px;font-weight:800;padding:0 12px}
 .cmp-btn:hover{background:#efe2b6}
 
-/* ===== Checklist ===== */
-.checklist-box{margin-top:22px;padding:16px 16px 12px;border-radius:14px;background:#fffdf4;border:1.5px solid #dcc98f}
-.checklist-box h4{margin:0 0 8px;font-size:14px;color:var(--navy)}
+/* ===== Checklist & Track Insights ===== */
+.checklist-box{margin-top:22px;padding:16px 16px 14px;border-radius:14px;background:#fffdf4;border:1.5px solid #dcc98f}
+.checklist-box h4{margin:0 0 8px;font-size:14.5px;color:var(--navy)}
 .checklist-box ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55;color:#463d2b}
 .checklist-box li{margin-bottom:6px}
+.ti-head{display:grid;gap:10px;margin-bottom:12px}
+.ti-head h4{margin:0}
+.ti-switcher{display:flex;flex-wrap:wrap;gap:6px}
+.ti-chip{min-height:32px;padding:0 11px;border-radius:99px;border:1.5px solid #d4c28a;background:#f7efd4;color:var(--navy);font-size:11.5px;font-weight:800}
+@media(hover:hover){.ti-chip:hover{border-color:var(--teal);background:#eef6f8}}
+.ti-chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:var(--gold)}
+.ti-content{display:grid;gap:10px;margin-bottom:12px;padding:12px;border-radius:12px;background:#f8f2df;border:1px solid #e4d6b0}
+.ti-metric-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.ti-metric-label{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.ti-metric-val{font-family:Fraunces,Georgia,serif;font-size:22px;font-weight:900;color:var(--navy);line-height:1.1}
+.ti-tier{padding:4px 10px;border-radius:99px;font-size:11.5px;font-weight:800}
+.ti-tier.tier-very-high{background:#fee2e2;color:#991b1b}
+.ti-tier.tier-high{background:#fef3c7;color:#92400e}
+.ti-tier.tier-mid{background:#e0f2fe;color:#0c4a6e}
+.ti-tier.tier-mod{background:#dcfce7;color:#166534}
+.ti-subhead{font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 4px}
+.ti-pills{display:flex;flex-wrap:wrap;gap:6px}
+.ti-pills span{padding:4px 9px;border-radius:8px;background:#fff;border:1px solid #d4c28a;color:var(--navy);font-size:12px;font-weight:700}
+.ti-pills.subtest span{background:#e6f4f7;border-color:#93c5d1;color:#0e4152}
+.ti-note{margin:0!important;font-size:12.5px!important;line-height:1.5!important;color:#463d2b!important}
+.ti-disclaimer{margin:0!important;font-size:11.5px!important;line-height:1.45!important;color:#6b5f45!important;font-style:italic}
+.ti-portal-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:42px;margin-top:12px;padding:0 13px;border-radius:10px;border:1.5px solid #1a5f7a55;background:#eef6f8;color:var(--navy);text-decoration:none;font-size:12.5px;font-weight:800}
+@media(hover:hover){.ti-portal-btn:hover{background:#dceef3;border-color:var(--teal)}}
 
 /* ===== Dream Major & Compare ===== */
 .dream-box{margin-top:10px}
