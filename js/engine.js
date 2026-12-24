@@ -229,7 +229,7 @@ function buildDynamicReason(major, topTraits) {
   return `Profilmu paling menonjol di ${joiner}. ${major.reasonTemplate}`;
 }
 
-export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", scope = "all", userVector = null } = {}) {
+export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", scope = "all", userVector = null, runnersBy = "auto" } = {}) {
   const major = MAJORS.find(m => m.id === majorId);
   if (!major) return null;
 
@@ -246,10 +246,11 @@ export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", 
     .sort((a, b) => b.raw - a.raw)
     .slice(0, 5);
 
+  const runnerRef = runnersBy === "major" ? major.traits : refVec;
   const runners = MAJORS
     .filter(m => m.id !== major.id && (!String(track).startsWith("IUP") || m.hasIUP))
     .map(m => {
-      const sim = cosine(refVec, m.traits);
+      const sim = cosine(runnerRef, m.traits);
       return {
         ...m,
         similarity: sim,
@@ -261,16 +262,28 @@ export function buildResultFromId(majorId, { matchPercent = 90, track = "SNBP", 
 
   const topTraits = traitProfile.filter(t => t.raw > 0).slice(0, 3);
 
+  const majorTraits = TRAIT_ORDER
+    .map(id => ({
+      ...TRAITS[id],
+      raw: major.traits[id] || 0,
+      percent: Math.round(((major.traits[id] || 0) / 5) * 100)
+    }))
+    .filter(t => t.raw > 0)
+    .sort((a, b) => b.raw - a.raw)
+    .slice(0, 5);
+
   return {
     top: major,
     matchPercent: Math.min(99, Math.max(55, Number(matchPercent) || 90)),
     runners,
     traitProfile,
+    majorTraits,
     topTraits,
     dynamicReason: hasCustomVec ? buildDynamicReason(major, topTraits) : major.reasonTemplate,
     isIupFiltered: String(track).startsWith("IUP"),
     clusterName: CLUSTERS[major.cluster]?.name || "",
     userVector: { ...refVec },
+    hasCustomVector: hasCustomVec,
     scope,
     track
   };

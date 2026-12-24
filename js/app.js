@@ -280,7 +280,8 @@ function renderCatalogGrid() {
         matchPercent: pct,
         track,
         scope,
-        userVector: userVecNow
+        userVector: userVecNow,
+        runnersBy: "major"
       });
       if (!rebuilt) return;
       primaryResult = rebuilt;
@@ -591,7 +592,20 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
     });
   }
   $("resultBadges").innerHTML = badges.join("");
-  $("cleanTraits").innerHTML = (r.traitProfile || []).slice(0, 3).map(tr => `
+  const isCatalogView = resultOrigin === "catalog" || isPreview;
+  const eyebrowEl = $("resultEyebrow");
+  if (eyebrowEl) {
+    eyebrowEl.textContent = isPreview
+      ? "PRATINJAU JURUSAN"
+      : resultOrigin === "catalog"
+        ? "KATALOG PRODI"
+        : resultOrigin === "history"
+          ? "RIWAYAT QUEST"
+          : "HASIL QUEST";
+  }
+  const majorBars = (r.majorTraits && r.majorTraits.length ? r.majorTraits : r.traitProfile) || [];
+
+  $("cleanTraits").innerHTML = (isCatalogView ? majorBars : (r.traitProfile || [])).slice(0, 3).map(tr => `
     <div class="clean-trait">
       <span>${tr.icon} ${escapeHtml(tr.short)}</span>
       <div class="trait-track"><i style="width:${Math.max(12, tr.percent)}%;background:${tr.color}"></i></div>
@@ -599,18 +613,78 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
   `).join("");
   $("cleanFooter").textContent = `Coba juga di ${window.location.host || "undip-major-quest"}`;
 
-  $("resultReason").textContent = r.dynamicReason || r.top.reasonTemplate;
-  $("traitBars").innerHTML = (r.traitProfile || []).map(tr => `
-    <div class="trait-row">
-      <div class="trait-meta">
-        <span>${tr.icon} ${escapeHtml(tr.label)}</span>
-        <b>${tr.percent}%</b>
+  const whyTab = $("whyTabBtn");
+  const reasonHead = $("reasonHeading");
+  const traitHead = $("traitHeading");
+  const pmBox = $("personalMatchBox");
+
+  if (isCatalogView) {
+    if (whyTab) whyTab.textContent = "📘 Tentang Jurusan";
+    if (reasonHead) reasonHead.textContent = "Tentang jurusan ini";
+    if (traitHead) traitHead.textContent = "Fokus keahlian jurusan";
+    $("resultReason").textContent = r.top.reasonTemplate;
+    $("traitBars").innerHTML = majorBars.map(tr => `
+      <div class="trait-row">
+        <div class="trait-meta">
+          <span>${tr.icon} ${escapeHtml(tr.label)}</span>
+          <b>${tr.percent}%</b>
+        </div>
+        <div class="trait-track">
+          <i style="width:${Math.max(8, tr.percent)}%;background:${tr.color}"></i>
+        </div>
       </div>
-      <div class="trait-track">
-        <i style="width:${Math.max(8, tr.percent)}%;background:${tr.color}"></i>
+    `).join("");
+
+    if (pmBox) {
+      if (r.hasCustomVector) {
+        const v = verdictLabel(r.matchPercent);
+        const userTop = (r.traitProfile || []).slice(0, 2);
+        const majorTop = majorBars.slice(0, 2);
+        const userLabels = userTop.map(t => t.label).join(" & ");
+        const majorLabels = majorTop.map(t => t.label).join(" & ");
+        const majorIds = new Set(majorBars.slice(0, 3).map(t => t.id));
+        const sharedTraits = (r.traitProfile || []).slice(0, 3).filter(t => majorIds.has(t.id));
+        const sharedNote = sharedTraits.length
+          ? ` Irisan terkuat kalian ada di ${sharedTraits.map(t => t.label).join(" & ")}.`
+          : "";
+        const note = r.matchPercent >= 85
+          ? `Nyambung banget! Profil terakhirmu (${userLabels}) sejalan dengan fokus utama jurusan ini.${sharedNote}`
+          : r.matchPercent >= 72
+            ? `Profil terakhirmu menonjol di ${userLabels}, dan punya irisan yang cukup baik dengan fokus jurusan ini (${majorLabels}).${sharedNote}`
+            : `Profil terakhirmu paling kuat di ${userLabels}. Jurusan ini lebih fokus ke ${majorLabels}, cocok kalau kamu ingin eksplorasi arah baru.`;
+        pmBox.innerHTML = `
+          <div class="pm-head">
+            <h4>🎯 Kecocokan dengan profilmu</h4>
+            <span class="dream-score ${v.cls}">${r.matchPercent}% · ${v.text}</span>
+          </div>
+          <p>${escapeHtml(note)}</p>
+          <div class="pm-traits">
+            ${(r.traitProfile || []).slice(0, 3).map(t => `<span>${t.icon} ${escapeHtml(t.short)} ${t.percent}%</span>`).join("")}
+          </div>
+        `;
+        pmBox.hidden = false;
+      } else {
+        pmBox.hidden = true;
+      }
+    }
+  } else {
+    if (whyTab) whyTab.textContent = "🎯 Profil & Alasan";
+    if (reasonHead) reasonHead.textContent = "Kenapa kamu cocok banget";
+    if (traitHead) traitHead.textContent = "Profil minat teratasmu";
+    $("resultReason").textContent = r.dynamicReason || r.top.reasonTemplate;
+    $("traitBars").innerHTML = (r.traitProfile || []).map(tr => `
+      <div class="trait-row">
+        <div class="trait-meta">
+          <span>${tr.icon} ${escapeHtml(tr.label)}</span>
+          <b>${tr.percent}%</b>
+        </div>
+        <div class="trait-track">
+          <i style="width:${Math.max(8, tr.percent)}%;background:${tr.color}"></i>
+        </div>
       </div>
-    </div>
-  `).join("");
+    `).join("");
+    if (pmBox) pmBox.hidden = true;
+  }
 
   if (r.isIupFiltered) {
     $("iupNote").textContent = "✦ Hasil sudah difilter khusus untuk prodi yang membuka kelas IUP (International Undergraduate Program).";
