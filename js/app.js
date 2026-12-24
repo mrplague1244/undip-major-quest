@@ -593,6 +593,16 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
     });
   }
   $("resultBadges").innerHTML = badges.join("");
+  const webBtn = $("majorWebsiteBtn");
+  const webLabel = $("majorWebsiteLabel");
+  if (webBtn && webLabel) {
+    const targetUrl = r.top.url || "https://www.undip.ac.id";
+    webBtn.href = targetUrl;
+    const facShort = r.top.faculty.match(/\(([^)]+)\)/)?.[1] || "Fakultas";
+    webLabel.textContent = r.top.isFacultyFallback
+      ? `🌐 Website Resmi ${facShort} UNDIP`
+      : `🌐 Website Resmi ${r.top.name.replace(/^(S1|D4)\s+/, "")}`;
+  }
   const isCatalogView = resultOrigin === "catalog" || isPreview;
   const eyebrowEl = $("resultEyebrow");
   if (eyebrowEl) {

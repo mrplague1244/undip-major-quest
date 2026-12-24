@@ -189,6 +189,9 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 .mini-badge.iup{background:#e0f2fe;border-color:#7dd3fc;color:#0c4a6e}
 .mini-badge.d4{background:#fef3c7;border-color:#fcd34d;color:#92400e}
 .mini-badge.psdku{background:#dcfce7;border-color:#86efac;color:#14532d}
+.major-web-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;margin-top:16px;padding:0 16px;border-radius:12px;border:1.5px solid #1a5f7a55;background:#eef6f8;color:var(--navy);text-decoration:none;font-size:13.5px;font-weight:800;transition:background .18s,border-color .18s,transform .15s}
+@media(hover:hover){.major-web-btn:hover{background:#dceef3;border-color:var(--teal)}}
+.major-web-btn:active{transform:scale(.985)}
 
 /* ===== Tabs ===== */
 .tabs{display:flex;gap:6px;margin-top:22px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -314,7 +317,7 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 
 /* ===== Toast & Clean Mode ===== */
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));translate:-50% 0;z-index:20;padding:12px 20px;border-radius:99px;background:#002B5B;color:var(--gold);border:1.5px solid var(--gold);font-size:14px;font-weight:800;box-shadow:0 12px 30px #0008;animation:enter .25s ease both}
-.clean-mode .topbar,.clean-mode .tabs,.clean-mode .tab-body,.clean-mode .booth-bar{display:none}
+.clean-mode .topbar,.clean-mode .tabs,.clean-mode .tab-body,.clean-mode .booth-bar,.clean-mode .major-web-btn{display:none}
 #cleanExit{display:none}
 .clean-mode #cleanExit{display:block;position:fixed;z-index:6;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:auto;padding:0 16px;min-height:44px;opacity:.75}
 

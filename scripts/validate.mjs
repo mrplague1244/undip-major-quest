@@ -38,6 +38,9 @@ for (const m of MAJORS) {
 
   const traitKeys = Object.keys(m.traits || {});
   if (!traitKeys.length) errors.push(`Major ${m.id} has empty traits`);
+  if (!m.url || !/^https:\/\/[a-z0-9.-]*undip\.ac\.id/.test(m.url)) {
+    errors.push(`Major ${m.id} has invalid or missing official UNDIP url: ${m.url}`);
+  }
   for (const k of traitKeys) {
     if (!TRAITS[k]) errors.push(`Major ${m.id} uses unknown trait: ${k}`);
   }
