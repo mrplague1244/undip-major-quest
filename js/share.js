@@ -88,12 +88,14 @@ export function drawShareCard(result, nickname, track) {
   x.font = "800 26px 'Plus Jakarta Sans',system-ui,sans-serif";
   x.fillText(result.top.faculty.toUpperCase(), 108, y);
 
-  y += 82;
+  y += 78;
   x.fillStyle = "#002B5B";
-  x.font = "900 62px 'Plus Jakarta Sans',system-ui,sans-serif";
-  const nameLines = wrap(x, result.top.name, 864);
-  nameLines.forEach((line, i) => x.fillText(line, 108, y + i * 72));
-  y += (nameLines.length - 1) * 72 + 56;
+  const tentativeFont = result.top.name.length > 36 ? 48 : result.top.name.length > 26 ? 54 : 62;
+  const lineHeight = tentativeFont + 10;
+  x.font = `900 ${tentativeFont}px 'Plus Jakarta Sans',system-ui,sans-serif`;
+  const nameLines = wrap(x, result.top.name, 864).slice(0, 3);
+  nameLines.forEach((line, i) => x.fillText(line, 108, y + i * lineHeight));
+  y += (nameLines.length - 1) * lineHeight + 54;
 
   // Persona title badge
   x.fillStyle = "#002B5B";
@@ -103,19 +105,19 @@ export function drawShareCard(result, nickname, track) {
   rounded(x, 108, y - 36, badgeW, 54, 27);
   x.fill();
   x.fillStyle = "#D4AF37";
-  x.fillText(personaText, 130, y + 1);
-  y += 66;
+  x.fillText(personaText, 130, y + 1, Math.max(200, badgeW - 44));
+  y += 62;
 
   // Reason
   x.fillStyle = "#3b3220";
-  x.font = "500 26px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.font = "500 25px 'Plus Jakarta Sans',system-ui,sans-serif";
   wrap(x, result.top.reasonTemplate, 864).slice(0, 4).forEach(line => {
     x.fillText(line, 108, y);
-    y += 40;
+    y += 38;
   });
 
   // Top Traits bars
-  y += 30;
+  y += 26;
   x.fillStyle = "#002B5B";
   x.font = "800 25px 'Plus Jakarta Sans',system-ui,sans-serif";
   x.fillText("PROFIL MINAT TERATAS", 108, y);
@@ -125,39 +127,39 @@ export function drawShareCard(result, nickname, track) {
   for (const tr of traitsToDraw) {
     x.fillStyle = "#475569";
     x.font = "700 23px 'Plus Jakarta Sans',system-ui,sans-serif";
-    x.fillText(`${tr.label}`, 108, y);
+    x.fillText(`${tr.label}`, 108, y, 360);
     x.fillStyle = "#e2d5b0";
-    rounded(x, 480, y - 19, 440, 22, 11);
+    rounded(x, 496, y - 19, 434, 22, 11);
     x.fill();
     x.fillStyle = tr.color || "#1A5F7A";
-    rounded(x, 480, y - 19, Math.max(24, (tr.percent / 100) * 440), 22, 11);
+    rounded(x, 496, y - 19, Math.max(24, (tr.percent / 100) * 434), 22, 11);
     x.fill();
-    y += 44;
+    y += 42;
   }
 
   // Courses & Careers
-  y += 28;
+  y = Math.min(y + 24, 1460);
   x.fillStyle = "#002B5B";
   x.font = "800 25px 'Plus Jakarta Sans',system-ui,sans-serif";
   x.fillText("MATA KULIAH KHAS", 108, y);
-  y += 38;
+  y += 36;
   x.fillStyle = "#334155";
-  x.font = "600 24px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.font = "600 23px 'Plus Jakarta Sans',system-ui,sans-serif";
   wrap(x, result.top.keyCourses.join("  •  "), 864).slice(0, 2).forEach(line => {
     x.fillText(line, 108, y);
-    y += 36;
+    y += 34;
   });
 
-  y += 28;
+  y = Math.min(y + 24, 1570);
   x.fillStyle = "#002B5B";
   x.font = "800 25px 'Plus Jakarta Sans',system-ui,sans-serif";
   x.fillText("PROSPEK KARIER", 108, y);
-  y += 38;
+  y += 36;
   x.fillStyle = "#334155";
-  x.font = "600 24px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.font = "600 23px 'Plus Jakarta Sans',system-ui,sans-serif";
   wrap(x, result.top.careerPaths.join("  •  "), 864).slice(0, 2).forEach(line => {
     x.fillText(line, 108, y);
-    y += 36;
+    y += 34;
   });
 
   // Footer
