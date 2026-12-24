@@ -11,9 +11,9 @@
  */
 
 export const OFFICIAL_PORTALS = {
-  snpmb: {
-    label: "Cek Daya Tampung & Peminat di SIDATA SNPMB",
-    url: "https://snpmb.id/"
+  analitica: {
+    label: "Cek Daya Tampung & Peminat UNDIP di Analitica",
+    url: "https://analitica.id/tools/daya-tampung/kampus/universitas-diponegoro"
   },
   pmb: {
     label: "Portal Resmi PMB UNDIP",
