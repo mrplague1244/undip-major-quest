@@ -829,38 +829,51 @@ function renderTrackInsights(major, selectedTrack) {
   $("trackChecklistTitle").textContent = `🗺 ${checklist.title}`;
   $("trackChecklist").innerHTML = checklist.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("");
 
+  const fmt = n => (n !== null && n !== undefined ? Number(n).toLocaleString("id-ID") : "—");
+  const fmtPct = p => (p !== null && p !== undefined ? `${String(p).replace(".", ",")}%` : "—");
+
   if (activeTrack === "SNBP") {
+    const s = info.snbp;
     content.innerHTML = `
       <div class="ti-metric-row">
         <div>
-          <div class="ti-metric-label">Acuan rata-rata rapor (estimasi)</div>
-          <div class="ti-metric-val">${escapeHtml(info.snbp.raporRange)}</div>
+          <div class="ti-metric-label">Keketatan SNBP (Data SNPMB 2026)</div>
+          <div class="ti-metric-val">${escapeHtml(fmtPct(s.tightness))}</div>
         </div>
-        <span class="ti-tier ${info.tier.cls}">Keketatan: ${escapeHtml(info.tier.label)}</span>
+        <span class="ti-tier ${s.tier.cls}">${escapeHtml(s.tier.label)}</span>
+      </div>
+      <div class="ti-stats-grid">
+        <div class="ti-stat"><small>Kuota 2026</small><b>${fmt(s.quota)}</b></div>
+        <div class="ti-stat"><small>Peminat</small><b>${fmt(s.applicants)}</b></div>
+        <div class="ti-stat"><small>Diterima</small><b>${fmt(s.accepted)}</b></div>
       </div>
       <div>
         <div class="ti-subhead">📘 Mapel pendukung rapor utama</div>
-        <div class="ti-pills">${info.snbp.mapelPendukung.map(m => `<span>${escapeHtml(m)}</span>`).join("")}</div>
+        <div class="ti-pills">${s.mapelPendukung.map(m => `<span>${escapeHtml(m)}</span>`).join("")}</div>
       </div>
-      <p class="ti-note">${escapeHtml(info.snbp.note)}</p>
-      <p class="ti-disclaimer">*Estimasi acuan umum (bukan batas nilai resmi SNPMB/UNDIP). Keputusan seleksi juga dipengaruhi indeks sekolah &amp; prestasi.</p>
+      <p class="ti-disclaimer">*Data kuota, peminat &amp; diterima bersumber dari SNPMB 2026 (dirangkum Analitica). SNPMB tidak merilis batas nilai rapor resmi.</p>
     `;
     portalBtn.href = OFFICIAL_PORTALS.analitica.url;
     portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.analitica.label}`;
   } else if (activeTrack === "UTBK-SNBT") {
+    const u = info.utbk;
     content.innerHTML = `
       <div class="ti-metric-row">
         <div>
-          <div class="ti-metric-label">Target skor tryout UTBK (estimasi)</div>
-          <div class="ti-metric-val">${escapeHtml(info.utbk.scoreRange)}</div>
+          <div class="ti-metric-label">Keketatan SNBT (Data SNPMB 2026)</div>
+          <div class="ti-metric-val">${escapeHtml(fmtPct(u.tightness))}</div>
         </div>
-        <span class="ti-tier ${info.tier.cls}">Keketatan: ${escapeHtml(info.tier.label)}</span>
+        <span class="ti-tier ${u.tier.cls}">${escapeHtml(u.tier.label)}</span>
+      </div>
+      <div class="ti-stats-grid cols-2">
+        <div class="ti-stat"><small>Kuota 2026</small><b>${fmt(u.quota)}</b></div>
+        <div class="ti-stat"><small>Peminat Terakhir</small><b>${fmt(u.applicants)}</b></div>
       </div>
       <div>
-        <div class="ti-subhead">🎯 3 subtes prioritas</div>
-        <div class="ti-pills subtest">${info.utbk.subtestFocus.map(s => `<span>${escapeHtml(s)}</span>`).join("")}</div>
+        <div class="ti-subhead">🎯 3 subtes prioritas (saran belajar)</div>
+        <div class="ti-pills subtest">${u.subtestFocus.map(s => `<span>${escapeHtml(s)}</span>`).join("")}</div>
       </div>
-      <p class="ti-disclaimer">*SNPMB &amp; UNDIP tidak merilis passing grade atau nilai minimal subtes resmi. Gunakan rentang ini sebagai target latihan tryout, bukan batas kelulusan pasti.</p>
+      <p class="ti-disclaimer">*Data kuota &amp; peminat bersumber dari SNPMB 2026 (dirangkum Analitica). SNPMB &amp; UNDIP tidak merilis passing grade atau nilai minimal subtes resmi.</p>
     `;
     portalBtn.href = OFFICIAL_PORTALS.analitica.url;
     portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.analitica.label}`;
@@ -871,7 +884,7 @@ function renderTrackInsights(major, selectedTrack) {
           <div class="ti-metric-label">Jalur mandiri</div>
           <div class="ti-metric-val">${info.um.isVokasi ? "UM Vokasi / JPSV" : "UM S1 UNDIP"}</div>
         </div>
-        <span class="ti-tier ${info.tier.cls}">Keketatan: ${escapeHtml(info.tier.label)}</span>
+        <span class="ti-tier ${info.um.tier.cls}">SNBT: ${escapeHtml(info.um.tier.label)}</span>
       </div>
       <p class="ti-note">${escapeHtml(info.um.note)}</p>
     `;

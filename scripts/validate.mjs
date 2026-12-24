@@ -164,14 +164,14 @@ for (const tr of ["SNBP", "UTBK-SNBT", "UM UNDIP", "IUP"]) {
   }
 }
 
-// Test SNBP & UTBK track insights for every major
+// Test SNBP & UTBK official SNPMB 2026 track insights for every major
 for (const m of MAJORS) {
   const ti = getMajorTrackInsights(m);
-  if (!ti?.snbp?.mapelPendukung?.length || !ti.snbp.raporRange) {
-    errors.push(`Missing SNBP insights for ${m.id}`);
+  if (!ti?.snbp?.mapelPendukung?.length || !ti.snbp.quota || !ti.snbp.applicants || ti.snbp.tightness === null) {
+    errors.push(`Missing SNBP SNPMB 2026 insights for ${m.id}`);
   }
-  if (!ti?.utbk?.subtestFocus?.length || !ti.utbk.scoreRange) {
-    errors.push(`Missing UTBK insights for ${m.id}`);
+  if (!ti?.utbk?.subtestFocus?.length || !ti.utbk.quota || !ti.utbk.applicants || ti.utbk.tightness === null) {
+    errors.push(`Missing UTBK SNPMB 2026 insights for ${m.id}`);
   }
 }
 
