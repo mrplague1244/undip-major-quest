@@ -1024,7 +1024,90 @@ const D4_MAJORS = [
   }
 ];
 
+const FACULTY_URLS = {
+  FH: "https://fh.undip.ac.id",
+  FEB: "https://feb.undip.ac.id",
+  FISIP: "https://fisip.undip.ac.id",
+  FIB: "https://fib.undip.ac.id",
+  FPsi: "https://psikologi.undip.ac.id",
+  FT: "https://ft.undip.ac.id",
+  FSM: "https://fsm.undip.ac.id",
+  FK: "https://fk.undip.ac.id",
+  FKM: "https://fkm.undip.ac.id",
+  FPP: "https://fpp.undip.ac.id",
+  FPIK: "https://fpik.undip.ac.id",
+  SV: "https://vokasi.undip.ac.id"
+};
+
+// Subdomain resmi prodi yang sudah terverifikasi HTTP 200; prodi lain fallback ke web resmi fakultasnya.
+const MAJOR_URLS = {
+  // FT
+  teknik_sipil: "https://sipil.ft.undip.ac.id",
+  arsitektur: "https://arsitektur.ft.undip.ac.id",
+  teknik_kimia: "https://tekim.ft.undip.ac.id",
+  pwk: "https://pwk.ft.undip.ac.id",
+  teknik_mesin: "https://mesin.ft.undip.ac.id",
+  teknik_elektro: "https://elektro.ft.undip.ac.id",
+  teknik_industri: "https://industri.ft.undip.ac.id",
+  teknik_lingkungan: "https://lingkungan.ft.undip.ac.id",
+  teknik_perkapalan: "https://perkapalan.ft.undip.ac.id",
+  teknik_geologi: "https://geologi.ft.undip.ac.id",
+  teknik_geodesi: "https://geodesi.ft.undip.ac.id",
+  teknik_komputer: "https://tekkom.ft.undip.ac.id",
+  // FSM
+  matematika: "https://math.fsm.undip.ac.id",
+  biologi: "https://bio.fsm.undip.ac.id",
+  kimia: "https://kimia.fsm.undip.ac.id",
+  fisika: "https://fisika.fsm.undip.ac.id",
+  statistika: "https://stat.fsm.undip.ac.id",
+  informatika: "https://if.fsm.undip.ac.id",
+  bioteknologi: "https://biotek.fsm.undip.ac.id",
+  // FEB
+  manajemen: "https://manajemen.feb.undip.ac.id",
+  ekonomi: "https://iesp.feb.undip.ac.id",
+  ekonomi_islam: "https://ekis.feb.undip.ac.id",
+  bisnis_digital: "https://bisnisdigital.feb.undip.ac.id",
+  // FISIP
+  ilmu_pemerintahan: "https://pemerintahan.fisip.undip.ac.id",
+  ilmu_komunikasi: "https://komunikasi.fisip.undip.ac.id",
+  // FIB
+  sejarah: "https://sejarah.fib.undip.ac.id",
+  ilmu_perpustakaan: "https://ilpus.fib.undip.ac.id",
+  antropologi_sosial: "https://antropologi.fib.undip.ac.id",
+  // FK
+  ilmu_gizi: "https://gizi.fk.undip.ac.id",
+  farmasi: "https://farmasi.fk.undip.ac.id",
+  // FPP
+  peternakan: "https://peternakan.fpp.undip.ac.id",
+  teknologi_pangan: "https://tp.fpp.undip.ac.id",
+  agroekoteknologi: "https://agroekoteknologi.fpp.undip.ac.id",
+  agribisnis: "https://agribisnis.fpp.undip.ac.id",
+  // FPIK
+  akuakultur: "https://akuakultur.fpik.undip.ac.id",
+  ilmu_kelautan: "https://kelautan.fpik.undip.ac.id",
+  oseanografi: "https://oseanografi.fpik.undip.ac.id",
+  teknologi_hasil_perikanan: "https://thp.fpik.undip.ac.id",
+  // SV (D4)
+  d4_trki: "https://trki.vokasi.undip.ac.id",
+  d4_trkp: "https://trkp.vokasi.undip.ac.id",
+  d4_tli: "https://tli.vokasi.undip.ac.id",
+  d4_ptpr: "https://ptrp.vokasi.undip.ac.id",
+  d4_bat: "https://bat.vokasi.undip.ac.id"
+};
+
+function resolveOfficialUrl(major) {
+  if (MAJOR_URLS[major.id]) return { url: MAJOR_URLS[major.id], isFacultyFallback: false };
+  const facShort = major.faculty.match(/\(([^)]+)\)/)?.[1];
+  return { url: FACULTY_URLS[facShort] || "https://www.undip.ac.id", isFacultyFallback: true };
+}
+
 export const MAJORS = [
-  ...S1_MAJORS.map(m => ({ degree: "S1", ...m })),
-  ...D4_MAJORS.map(m => ({ degree: "D4", ...m }))
+  ...S1_MAJORS.map(m => {
+    const { url, isFacultyFallback } = resolveOfficialUrl(m);
+    return { degree: "S1", url, isFacultyFallback, ...m };
+  }),
+  ...D4_MAJORS.map(m => {
+    const { url, isFacultyFallback } = resolveOfficialUrl(m);
+    return { degree: "D4", url, isFacultyFallback, ...m };
+  })
 ];
