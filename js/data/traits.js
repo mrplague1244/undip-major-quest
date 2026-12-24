@@ -78,6 +78,14 @@ export const TRAITS = {
     icon: "💬",
     color: "#f472b6",
     desc: "Suka cerita, bahasa, perilaku manusia, budaya, dan merangkai pesan."
+  },
+  applied: {
+    id: "applied",
+    label: "Praktik & Vokasi Terapan",
+    short: "Terapan",
+    icon: "🛠️",
+    color: "#34d399",
+    desc: "Lebih nyaman belajar lewat praktik langsung, studi kasus industri, dan skill siap kerja."
   }
 };
 

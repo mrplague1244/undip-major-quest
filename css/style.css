@@ -87,6 +87,7 @@ background-size:520px 420px;animation:twinkle 5s ease-in-out infinite alternate}
 .major-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
 .major-tags span{padding:3px 8px;border-radius:99px;background:#efe4c2;color:var(--navy);font-size:11px;font-weight:700}
 .major-tags span.tag-iup{background:#e0f2fe;color:#0c4a6e}
+.major-tags span.tag-d4{background:#fef3c7;color:#92400e}
 .major-tags span.tag-psdku{background:#dcfce7;color:#14532d}
 .catalog-empty{text-align:center;padding:32px 16px;border-radius:18px;background:#031d3880;border:1px dashed #ffffff44;margin-top:10px}
 .catalog-empty p{margin:0 0 12px;color:#e4edf5;font-weight:600}
@@ -178,6 +179,7 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 .badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .mini-badge{padding:5px 11px;border-radius:99px;background:#efe4c2;border:1px solid #d4c28a;color:var(--navy);font-size:12px;font-weight:700}
 .mini-badge.iup{background:#e0f2fe;border-color:#7dd3fc;color:#0c4a6e}
+.mini-badge.d4{background:#fef3c7;border-color:#fcd34d;color:#92400e}
 .mini-badge.psdku{background:#dcfce7;border-color:#86efac;color:#14532d}
 
 /* ===== Tabs ===== */

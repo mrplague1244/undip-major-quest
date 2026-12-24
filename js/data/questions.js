@@ -1,7 +1,6 @@
 /**
- * 12 skenario pertanyaan lintas-dimensi (multi-trait).
- * Setiap opsi memberi bobot ke 1–3 dimensi minat sekaligus agar hasil lebih akurat
- * dan tidak mengunci peserta di satu klaster terlalu cepat.
+ * 14 skenario pertanyaan lintas-dimensi (multi-trait).
+ * Termasuk skenario yang membedakan preferensi akademik/riset (S1) vs praktik/terapan (D4 Vokasi).
  */
 export const QUESTIONS = [
   {
@@ -134,6 +133,28 @@ export const QUESTIONS = [
       { text: "Builder andal: arsitek, insinyur, atau penggerak industri & maritim", traits: { build: 3, spatial: 1, nature: 1 } },
       { text: "Leader bisnis, analis handal, atau founder yang mandiri finansial", traits: { biz: 3, finance: 2 } },
       { text: "Penggerak sosial, tenaga kesehatan, diplomat, atau storyteller berpengaruh", traits: { people: 2, health: 2, law: 1 } }
+    ]
+  },
+  {
+    chapter: "BAB 4 · GAYA KULIAH",
+    badge: "PROPORSI PRAKTIK",
+    text: "Kalau boleh pilih format kuliah yang paling bikin kamu semangat…",
+    options: [
+      { text: "Mayoritas praktik bengkel, studio, proyek industri, dan magang nyata", traits: { applied: 5 } },
+      { text: "Seimbang antara simulasi/praktikum langsung dan konsep teori", traits: { applied: 3, science: 1 } },
+      { text: "Mendalami konsep, teori, dan diskusi kritis di kelas atau seminar", traits: { science: 2, law: 1, people: 1 } },
+      { text: "Fokus riset ilmiah, eksperimen lab, dan pembuktian data jangka panjang", traits: { science: 3, tech: 1 } }
+    ]
+  },
+  {
+    chapter: "BAB 4 · GAYA KULIAH",
+    badge: "TARGET LULUS",
+    text: "Begitu lulus kuliah nanti, bayangan langkah pertamamu paling dekat ke…",
+    options: [
+      { text: "Langsung kerja di pabrik, proyek, perusahaan, atau operasional lapangan", traits: { applied: 4, build: 1, biz: 1 } },
+      { text: "Masuk dunia profesional pakai skill sertifikasi (pajak, logistik, PR, bahasa)", traits: { applied: 4, finance: 1, people: 1 } },
+      { text: "Lanjut studi/riset, jadi analis, atau mengembangkan ilmu di bidang spesifik", traits: { science: 3, finance: 1, law: 1 } },
+      { text: "Lanjut profesi (dokter/apoteker/psikolog) atau karier spesialis berbasis riset", traits: { health: 3, science: 2 } }
     ]
   }
 ];
