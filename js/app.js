@@ -114,21 +114,43 @@ function updateCatalogButton() {
     : `🔒 Jelajahi ${MAJORS.length} Prodi · Selesaikan 1 quest dulu`;
 }
 
+const FACULTY_ORDER = ["FH", "FEB", "FISIP", "FIB", "FPsi", "FT", "FSM", "FK", "FKM", "FPP", "FPIK"];
+
+function getFacultyShort(faculty) {
+  return faculty.match(/\(([^)]+)\)/)?.[1] || faculty;
+}
+
+function getFacultyList() {
+  const map = new Map();
+  for (const m of MAJORS) {
+    const short = getFacultyShort(m.faculty);
+    if (!map.has(short)) map.set(short, m.faculty);
+  }
+  return [...map.entries()]
+    .map(([short, full]) => ({ short, full }))
+    .sort((a, b) => {
+      const ia = FACULTY_ORDER.indexOf(a.short);
+      const ib = FACULTY_ORDER.indexOf(b.short);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+    });
+}
+
 function renderCatalogFilters() {
+  const faculties = getFacultyList();
   const chips = [
     { id: "ALL", label: "Semua" },
-    ...Object.entries(CLUSTERS).map(([id, c]) => ({ id, label: c.short || c.name }))
+    ...faculties.map(f => ({ id: f.short, label: f.short }))
   ];
-  const clusterHtml = chips
-    .map(c => `<button type="button" class="filter-chip" data-cluster="${c.id}" aria-pressed="${catalogFilter === c.id}">${escapeHtml(c.label)}</button>`)
+  const facHtml = chips
+    .map(c => `<button type="button" class="filter-chip" data-faculty="${escapeHtml(c.id)}" aria-pressed="${catalogFilter === c.id}">${escapeHtml(c.label)}</button>`)
     .join("");
   const iupHtml = `<button type="button" class="filter-chip" data-iup="1" aria-pressed="${catalogIupOnly}">🌏 Hanya IUP</button>`;
-  $("catalogFilters").innerHTML = clusterHtml + iupHtml;
+  $("catalogFilters").innerHTML = facHtml + iupHtml;
 
-  $("catalogFilters").querySelectorAll("[data-cluster]").forEach(btn => {
+  $("catalogFilters").querySelectorAll("[data-faculty]").forEach(btn => {
     btn.onclick = () => {
       AudioFX.click();
-      catalogFilter = btn.dataset.cluster;
+      catalogFilter = btn.dataset.faculty;
       renderCatalogFilters();
       renderCatalogGrid();
     };
@@ -150,11 +172,11 @@ function renderCatalogGrid() {
 
   let items = MAJORS.map(m => {
     const match = userVec ? matchMajor(userVec, m.id) : null;
-    return { major: m, matchPercent: match ? match.matchPercent : null };
+    return { major: m, matchPercent: match ? match.matchPercent : null, facShort: getFacultyShort(m.faculty) };
   });
 
   if (catalogFilter !== "ALL") {
-    items = items.filter(it => it.major.cluster === catalogFilter);
+    items = items.filter(it => it.facShort === catalogFilter);
   }
   if (catalogIupOnly) {
     items = items.filter(it => it.major.hasIUP);
@@ -174,37 +196,62 @@ function renderCatalogGrid() {
     });
   }
 
-  if (catalogSort === "match" && userVec) {
-    items.sort((a, b) => (b.matchPercent || 0) - (a.matchPercent || 0) || a.major.name.localeCompare(b.major.name, "id"));
-  } else {
-    items.sort((a, b) => a.major.name.localeCompare(b.major.name, "id"));
+  const groupMap = new Map();
+  for (const it of items) {
+    if (!groupMap.has(it.facShort)) {
+      groupMap.set(it.facShort, { short: it.facShort, full: it.major.faculty, items: [] });
+    }
+    groupMap.get(it.facShort).items.push(it);
   }
 
-  $("catalogCount").textContent = `Menampilkan ${items.length} dari ${MAJORS.length} prodi`;
+  const groups = [...groupMap.values()].sort((a, b) => {
+    const ia = FACULTY_ORDER.indexOf(a.short);
+    const ib = FACULTY_ORDER.indexOf(b.short);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+
+  for (const g of groups) {
+    if (catalogSort === "match" && userVec) {
+      g.items.sort((a, b) => (b.matchPercent || 0) - (a.matchPercent || 0) || a.major.name.localeCompare(b.major.name, "id"));
+    } else {
+      g.items.sort((a, b) => a.major.name.localeCompare(b.major.name, "id"));
+    }
+  }
+
+  $("catalogCount").textContent = `Menampilkan ${items.length} prodi di ${groups.length} fakultas`;
   $("catalogEmpty").hidden = items.length > 0;
   if (!items.length) {
     $("catalogGrid").innerHTML = "";
     return;
   }
 
-  $("catalogGrid").innerHTML = items.map(({ major: m, matchPercent }) => {
-    const facShort = m.faculty.match(/\(([^)]+)\)/)?.[1] || m.faculty;
-    const pctClass = matchPercent >= 85 ? "major-pct high" : "major-pct";
-    const tags = [`<span>📍 ${escapeHtml(m.campus)}</span>`];
-    if (m.hasIUP) tags.push(`<span class="tag-iup">🌏 IUP</span>`);
-    if (m.psdku?.length) tags.push(`<span class="tag-psdku">🏛 PSDKU</span>`);
-    return `
-      <button type="button" class="major-card" data-id="${escapeHtml(m.id)}" data-pct="${matchPercent ?? ""}">
-        <div class="major-card-top">
-          <span class="major-fac">${escapeHtml(facShort)}</span>
-          ${matchPercent !== null ? `<span class="${pctClass}">${matchPercent}%</span>` : ""}
-        </div>
-        <h3>${escapeHtml(m.name)}</h3>
-        <p class="major-persona">${escapeHtml(m.personaTitle)}</p>
-        <div class="major-tags">${tags.join("")}</div>
-      </button>
-    `;
-  }).join("");
+  $("catalogGrid").innerHTML = groups.map(g => `
+    <section class="faculty-group" aria-label="${escapeHtml(g.full)}">
+      <div class="faculty-header">
+        <h2>${escapeHtml(g.full)}</h2>
+        <span class="faculty-count">${g.items.length} prodi</span>
+      </div>
+      <div class="catalog-grid">
+        ${g.items.map(({ major: m, matchPercent, facShort }) => {
+          const pctClass = matchPercent >= 85 ? "major-pct high" : "major-pct";
+          const tags = [`<span>📍 ${escapeHtml(m.campus)}</span>`];
+          if (m.hasIUP) tags.push(`<span class="tag-iup">🌏 IUP</span>`);
+          if (m.psdku?.length) tags.push(`<span class="tag-psdku">🏛 PSDKU</span>`);
+          return `
+            <button type="button" class="major-card" data-id="${escapeHtml(m.id)}" data-pct="${matchPercent ?? ""}">
+              <div class="major-card-top">
+                <span class="major-fac">${escapeHtml(facShort)}</span>
+                ${matchPercent !== null ? `<span class="${pctClass}">${matchPercent}%</span>` : ""}
+              </div>
+              <h3>${escapeHtml(m.name)}</h3>
+              <p class="major-persona">${escapeHtml(m.personaTitle)}</p>
+              <div class="major-tags">${tags.join("")}</div>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    </section>
+  `).join("");
 
   $("catalogGrid").querySelectorAll(".major-card").forEach(card => {
     card.onclick = () => {

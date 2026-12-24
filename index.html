@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,800;1,9..144,900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261224b">
-  <script type="module" src="js/app.js?v=20261224b"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261224c">
+  <script type="module" src="js/app.js?v=20261224c"></script>
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -233,7 +233,7 @@
     <section id="catalogScreen" class="screen" hidden>
       <p class="eyebrow">KATALOG TERBUKA</p>
       <h1>Jelajahi <em>54 prodi.</em></h1>
-      <p class="lede">Koleksi lengkap program S1 UNDIP, diurutkan sesuai profil minat terakhirmu. Klik kartu untuk melihat detail mata kuliah &amp; karier.</p>
+      <p class="lede">Disusun rapi per <strong>11 fakultas</strong> UNDIP lengkap dengan % kecocokan dari hasil terakhirmu. Klik kartu untuk melihat detail mata kuliah &amp; karier.</p>
 
       <div class="catalog-controls">
         <label class="sr-only" for="catalogSearch">Cari jurusan</label>
@@ -245,14 +245,14 @@
         </select>
       </div>
 
-      <div id="catalogFilters" class="catalog-filters" role="group" aria-label="Filter klaster jurusan"></div>
+      <div id="catalogFilters" class="catalog-filters" role="group" aria-label="Filter fakultas"></div>
 
       <div class="catalog-meta">
         <span id="catalogCount">54 prodi</span>
         <button id="catalogBackTop" class="clear-btn" type="button">← Beranda</button>
       </div>
 
-      <div id="catalogGrid" class="catalog-grid"></div>
+      <div id="catalogGrid" class="catalog-groups"></div>
       <div id="catalogEmpty" class="catalog-empty" hidden>
         <p>Nggak ada prodi yang cocok dengan pencarianmu.</p>
         <button id="catalogResetFilter" class="secondary" type="button">Reset filter</button>
