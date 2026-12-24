@@ -26,7 +26,7 @@ export const CLUSTERS = {
  * Prodi PSDKU digabungkan sebagai varian kampus (`psdku`) pada prodi induknya
  * agar tidak saling kanibal di algoritma pencocokan skor.
  */
-export const MAJORS = [
+const S1_MAJORS = [
   // ===== SOSHUM, HUKUM & HUMANIORA =====
   {
     id: "hukum",
@@ -849,4 +849,182 @@ export const MAJORS = [
     starterPack: ["Jas lab", "Resep olahan ikan", "Skill uji mutu", "Hidung tahan bau amis"],
     traits: { nature: 4, science: 3, biz: 3, health: 2 }
   }
+];
+
+const D4_MAJORS = [
+  // ===== SEKOLAH VOKASI (SV) — D4 / SARJANA TERAPAN =====
+  // Departemen Teknologi Industri
+  {
+    id: "d4_trki",
+    name: "D4 Teknologi Rekayasa Kimia Industri",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "SAINTEK_ENG",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Operator Proses Industri Handal",
+    tagline: "Teori secukupnya, praktik pabrik sepuasnya.",
+    reasonTemplate: "Kamu suka kimia sekaligus pengin langsung terjun mengoperasikan proses produksi skala industri. TRKI Sekolah Vokasi fokus pada praktik laboratorium, utilitas pabrik, dan teknologi pengolahan siap kerja.",
+    keyCourses: ["Operasi Teknik Kimia Terapan", "Instrumentasi & Kontrol Proses", "Utilitas Pabrik & K3"],
+    careerPaths: ["Process Plant Operator", "Production Supervisor", "Quality Control Engineer"],
+    starterPack: ["Jas lab & safety goggles", "Helmet pabrik", "Logbook praktikum tebal", "Mental siap shift industri"],
+    traits: { applied: 5, build: 4, science: 4, finance: 1 }
+  },
+  {
+    id: "d4_rpm",
+    name: "D4 Rekayasa Perancangan Mekanik",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "SAINTEK_ENG",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Perancang Mesin Presisi",
+    tagline: "Sketsa hari ini, komponen nyata besok.",
+    reasonTemplate: "Kamu betah ngulik gambar teknik, CAD, dan bikin komponen mekanik yang beneran presisi. RPM Sekolah Vokasi melatihmu langsung dari desain 3D sampai proses manufaktur di bengkel.",
+    keyCourses: ["CAD/CAM Terapan", "Perancangan Elemen Mesin", "Teknologi Manufaktur"],
+    careerPaths: ["Mechanical Designer", "Drafter & CAD Specialist", "Manufacturing Engineer"],
+    starterPack: ["Jangka sorong digital", "Software SolidWorks/AutoCAD", "Wearpack bengkel", "Ketelitian milimeter"],
+    traits: { applied: 5, build: 5, spatial: 3 }
+  },
+  {
+    id: "d4_tro",
+    name: "D4 Teknologi Rekayasa Otomasi",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "SAINTEK_ENG",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Pengendali Robot & Smart Factory",
+    tagline: "Mesin jalan sendiri karena sistemmu.",
+    reasonTemplate: "Kamu terpukau lihat lini pabrik otomatis, sensor, dan robotika yang rapi. TRO Sekolah Vokasi langsung ngajarin PLC, mikrokontroler, SCADA, dan otomasi industri siap pakai.",
+    keyCourses: ["PLC & Otomasi Industri", "Robotika & Sensor", "Sistem Kendali Terapan"],
+    careerPaths: ["Automation Engineer", "PLC Programmer", "Instrumentation Technician"],
+    starterPack: ["Board mikrokontroler", "Multimeter digital", "Kabel jumper cadangan", "Laptop debugging"],
+    traits: { applied: 5, tech: 4, build: 4 }
+  },
+  {
+    id: "d4_trkp",
+    name: "D4 Teknologi Rekayasa Konstruksi Perkapalan",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "SAINTEK_ENG",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Builder Galangan Kapal",
+    tagline: "Langsung turun ke galangan, bikin kapal tangguh.",
+    reasonTemplate: "Kamu suka dunia maritim dan pengin terlibat langsung di proses pembangunan serta perawatan kapal. TRKP fokus pada konstruksi lambung, pengelasan, dan manajemen produksi galangan.",
+    keyCourses: ["Konstruksi Lambung Kapal", "Teknologi Pengelasan Maritim", "Manajemen Produksi Galangan"],
+    careerPaths: ["Shipyard Production Engineer", "Welding Inspector", "Marine Surveyor"],
+    starterPack: ["Sepatu safety", "Gambar lines plan", "Helm proyek galangan", "Tahan angin laut"],
+    traits: { applied: 5, build: 5, nature: 3, spatial: 1 }
+  },
+  {
+    id: "d4_tli",
+    name: "D4 Teknik Listrik Industri",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "SAINTEK_ENG",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Penjaga Daya Pabrik & Gedung",
+    tagline: "Arus stabil, industri nggak pernah padam.",
+    reasonTemplate: "Kamu tertarik instalasi tenaga listrik, panel kontrol, dan sistem distribusi energi di dunia industri. TLI membekalimu skill praktik instalasi, perawatan, dan keselamatan listrik siap kerja.",
+    keyCourses: ["Instalasi Listrik Industri", "Motor & Transformator", "Sistem Proteksi Tenaga"],
+    careerPaths: ["Electrical Maintenance Engineer", "Power Panel Technician", "Supervisor Kelistrikan"],
+    starterPack: ["Tang ampere", "Obeng isolasi set", "Sarung tangan safety", "Diagram single line"],
+    traits: { applied: 5, build: 4, tech: 3, health: 1 }
+  },
+  // Departemen Sipil dan Perencanaan
+  {
+    id: "d4_ptpr",
+    name: "D4 Perencanaan Tata Ruang dan Pertanahan",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "SAINTEK_ENG",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Navigator Lahan & Tata Ruang",
+    tagline: "Ukur lahan rapi, tata kota jadi jelas.",
+    reasonTemplate: "Kamu suka pemetaan, GIS, dan urusan pertanahan yang langsung kepakai di proyek daerah atau BPN. PTRP memadukan survei lapangan, hukum agraria, dan perencanaan ruang terapan.",
+    keyCourses: ["Sistem Informasi Geografis (GIS)", "Hukum & Administrasi Pertanahan", "Survei Pemetaan Terapan"],
+    careerPaths: ["Analis Pertanahan / Agraria", "GIS Specialist", "Asisten Perencana Tata Ruang"],
+    starterPack: ["Peta & layer GIS", "Topi survei lapangan", "Meteran & GPS", "Checklist berkas lahan"],
+    traits: { applied: 5, spatial: 4, law: 3, nature: 1 }
+  },
+  {
+    id: "d4_tispa",
+    name: "D4 Teknik Infrastruktur Sipil dan Perancangan Arsitektur",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "SAINTEK_ENG",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Eksekutor Bangunan & Desain",
+    tagline: "Nggak cuma gambar, tapi langsung siap dibangun.",
+    reasonTemplate: "Kamu suka dua dunia sekaligus: merancang bangunan yang estetik dan memastikan konstruksinya kuat di lapangan. TISPA menggabungkan gambar kerja arsitektur dengan estimasi dan pelaksanaan proyek sipil.",
+    keyCourses: ["Studio Desain Bangunan", "Estimasi Biaya Konstruksi (RAB)", "Pelaksanaan Proyek Sipil"],
+    careerPaths: ["Site Supervisor", "Quantity Surveyor / Estimator", "Architectural Drafter"],
+    starterPack: ["Tabung gambar", "Helm proyek putih", "Spreadsheet RAB", "Sepatu lapangan"],
+    traits: { applied: 5, spatial: 4, build: 4 }
+  },
+  // Departemen Bisnis dan Keuangan
+  {
+    id: "d4_akp",
+    name: "D4 Akuntansi Perpajakan",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "ECON_BIZ",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Ahli Pajak & Laporan Siap Pakai",
+    tagline: "Angka beres, urusan pajak nggak bikin pusing.",
+    reasonTemplate: "Kamu teliti dengan angka dan aturan, plus pengin langsung mahir praktik pembukuan dan pelaporan pajak. Akuntansi Perpajakan fokus pada simulasi SPT, audit terapan, dan software akuntansi.",
+    keyCourses: ["Praktikum Perpajakan & SPT", "Akuntansi Keuangan Terapan", "Audit & Software Akuntansi"],
+    careerPaths: ["Tax Consultant / Specialist", "Accounting Officer", "Internal Auditor"],
+    starterPack: ["Kalkulator desktop", "Excel & software pajak", "Stabilo warna-warni", "Kalender deadline SPT"],
+    traits: { applied: 5, finance: 5, law: 3 }
+  },
+  {
+    id: "d4_mal",
+    name: "D4 Manajemen dan Administrasi Logistik",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "ECON_BIZ",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Panglima Rantai Pasok & Pengiriman",
+    tagline: "Barang sampai tepat waktu, biaya tetap hemat.",
+    reasonTemplate: "Kamu jago mengatur alur kerja, stok, dan jadwal supaya semuanya bergerak efisien. Logistik Sekolah Vokasi ngajarin manajemen gudang, distribusi, ekspor-impor, dan rantai pasok modern.",
+    keyCourses: ["Manajemen Rantai Pasok", "Pergudangan & Distribusi", "Ekspor-Impor & Kepabeanan"],
+    careerPaths: ["Supply Chain Coordinator", "Logistics Supervisor", "Warehouse Manager"],
+    starterPack: ["Spreadsheet tracking stok", "Clipboard inspeksi", "Peta rute distribusi", "Mental anti panik deadline"],
+    traits: { applied: 5, biz: 5, finance: 2, build: 1 }
+  },
+  // Departemen Informasi dan Budaya
+  {
+    id: "d4_bat",
+    name: "D4 Bahasa Asing Terapan",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "SOSHUM_LAW",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Komunikator Global Siap Kerja",
+    tagline: "Bahasa asing dipakai langsung di dunia bisnis.",
+    reasonTemplate: "Kamu suka bahasa asing (Inggris/Jepang) dan lebih tertarik menggunakannya langsung untuk bisnis, pariwisata, dan penerjemahan profesional ketimbang teori sastra murni.",
+    keyCourses: ["Komunikasi Bisnis Bahasa Asing", "Penerjemahan & Interpreting", "Bahasa untuk Pariwisata & Media"],
+    careerPaths: ["Penerjemah / Interpreter", "Corporate Liaison Officer", "Hospitality & Tourism Specialist"],
+    starterPack: ["Kamus dwibahasa", "Podcast listening harian", "Kartu kosakata bisnis", "Keberanian ngobrol langsung"],
+    traits: { applied: 5, people: 5, biz: 2 }
+  },
+  {
+    id: "d4_ih",
+    name: "D4 Informasi dan Humas",
+    faculty: "Sekolah Vokasi (SV)",
+    cluster: "SOSHUM_LAW",
+    campus: "Tembalang",
+    hasIUP: false,
+    personaTitle: "Eksekutor Event, PR & Konten",
+    tagline: "Rancang acara, jaga citra, bikin pesan viral.",
+    reasonTemplate: "Kamu suka ngobrol, bikin konten, ngatur event, dan mengelola informasi agar rapi sekaligus menarik. Informasi dan Humas memadukan praktik Public Relations, protokol, dan manajemen arsip digital.",
+    keyCourses: ["Public Relations & Event Management", "Produksi Konten Digital", "Manajemen Informasi & Arsip"],
+    careerPaths: ["Public Relations Officer", "Event Organizer / Coordinator", "Social Media & Content Specialist"],
+    starterPack: ["Mic clip-on & kamera HP", "Rundown event rapi", "Portfolio konten digital", "Skill MC & negosiasi"],
+    traits: { applied: 5, people: 5, biz: 3, tech: 1 }
+  }
+];
+
+export const MAJORS = [
+  ...S1_MAJORS.map(m => ({ degree: "S1", ...m })),
+  ...D4_MAJORS.map(m => ({ degree: "D4", ...m }))
 ];

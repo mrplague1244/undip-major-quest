@@ -127,6 +127,19 @@ const q1 = eng2.current();
 eng2.answer(q1.options[0]);
 if (!eng2.back() || eng2.state.index !== 0) errors.push("Engine back() failed to restore index");
 
+// Test D4 Vokasi filter
+const engD4 = new QuestEngine();
+engD4.begin({ scope: "all", track: "SNBP", degree: "D4" });
+let guardD4 = 0;
+while (guardD4++ < 25) {
+  const q = engD4.current();
+  if (!q) break;
+  const st = engD4.answer(q.options[0]);
+  if (st === "result") break;
+}
+const d4Res = engD4.result("all", "SNBP", "D4");
+if (d4Res.top.degree !== "D4") errors.push(`D4 filter returned non-D4 major: ${d4Res.top.id}`);
+
 // Test share URL result builder
 const shared = buildResultFromId("informatika", { matchPercent: 93, track: "UTBK-SNBT" });
 if (!shared || shared.top.id !== "informatika") errors.push("buildResultFromId failed");

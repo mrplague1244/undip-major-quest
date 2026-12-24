@@ -37,14 +37,15 @@ function seededHash(str) {
   return h >>> 0;
 }
 
-function toRankedMajors(userVector, { scope = "all", track = "SNBP", seed = "" } = {}) {
+function toRankedMajors(userVector, { scope = "all", track = "SNBP", degree = "all", seed = "" } = {}) {
   const isIup = String(track).startsWith("IUP");
   const eligible = MAJORS.filter(m => {
     if (isIup && !m.hasIUP) return false;
+    if (degree !== "all" && m.degree !== degree) return false;
     return true;
   });
 
-  const pool = eligible.length ? eligible : MAJORS;
+  const pool = eligible.length ? eligible : MAJORS.filter(m => degree === "all" || m.degree === degree);
   const maxTraitVal = Math.max(1, ...TRAIT_ORDER.map(k => userVector[k] || 0));
 
   const ranked = pool
@@ -105,7 +106,7 @@ export class QuestEngine {
     this.begin();
   }
 
-  begin({ scope = "all", track = "SNBP" } = {}) {
+  begin({ scope = "all", track = "SNBP", degree = "all" } = {}) {
     this.state = {
       index: 0,
       traits: zeroVector(),
@@ -114,6 +115,7 @@ export class QuestEngine {
       history: [],
       scope,
       track,
+      degree,
       seenGate: false
     };
     return this.state;
@@ -152,7 +154,7 @@ export class QuestEngine {
     this.state.index++;
 
     // Checkpoint transisi setelah separuh perjalanan
-    if (this.state.index === 6 && !this.state.seenGate) {
+    if (this.state.index === Math.floor(QUESTIONS.length / 2) && !this.state.seenGate) {
       this.state.seenGate = true;
       return "gate";
     }
@@ -161,6 +163,7 @@ export class QuestEngine {
       const { ranked } = toRankedMajors(this.state.traits, {
         scope: this.state.scope,
         track: this.state.track,
+        degree: this.state.degree,
         seed: this.state.answers.join("|")
       });
       if (ranked.length >= 2 && ranked[0].similarity - ranked[1].similarity < 0.03) {
@@ -189,9 +192,9 @@ export class QuestEngine {
       .sort((a, b) => b.score - a.score)[0];
   }
 
-  result(scope = this.state.scope, track = this.state.track) {
+  result(scope = this.state.scope, track = this.state.track, degree = this.state.degree) {
     const seed = this.state.answers.join("|");
-    const { ranked, traitProfile } = toRankedMajors(this.state.traits, { scope, track, seed });
+    const { ranked, traitProfile } = toRankedMajors(this.state.traits, { scope, track, degree, seed });
     const topEntry = ranked[0];
     const runners = ranked.slice(1, 4).map(r => ({
       ...r.major,
@@ -213,7 +216,8 @@ export class QuestEngine {
       clusterName: CLUSTERS[topEntry.major.cluster]?.name || "",
       userVector: { ...this.state.traits },
       scope,
-      track
+      track,
+      degree
     };
   }
 }
@@ -290,11 +294,11 @@ export const TRACK_CHECKLISTS = {
     ]
   },
   "UM UNDIP": {
-    title: "Checklist jalur UM UNDIP",
+    title: "Checklist jalur UM UNDIP / UM Vokasi",
     tips: [
-      "Pantau jadwal pendaftaran, skema ujian, dan persyaratan resmi di portal PMB UNDIP.",
-      "Perkuat latihan soal dasar saintek/soshum sesuai kelompok ujian yang dibuka.",
-      "Siapkan portofolio atau dokumen pendukung bila prodi tujuan memintanya."
+      "Pantau jadwal pendaftaran, skema CBT online, dan persyaratan resmi di portal PMB UNDIP.",
+      "Untuk D4 Sekolah Vokasi, cek juga Jalur Prestasi Sekolah Vokasi (JPSV).",
+      "Perkuat latihan soal dasar serta siapkan dokumen pendukung bila prodi memintanya."
     ]
   },
   IUP: {

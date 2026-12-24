@@ -20,6 +20,7 @@ const isBoothMode = params.get("mode") === "booth";
 const engine = new QuestEngine();
 let scope = "all";
 let track = "SNBP";
+let degree = "all";
 let nickname = "Diponegoro Muda";
 let lastResult = null;
 let primaryResult = null;
@@ -28,6 +29,7 @@ let revealTimer = null;
 let prevScreen = "home";
 let catalogFilter = "ALL";
 let catalogIupOnly = false;
+let catalogD4Only = false;
 let catalogQuery = "";
 let catalogSort = "match";
 
@@ -114,7 +116,7 @@ function updateCatalogButton() {
     : `🔒 Jelajahi ${MAJORS.length} Prodi · Selesaikan 1 quest dulu`;
 }
 
-const FACULTY_ORDER = ["FH", "FEB", "FISIP", "FIB", "FPsi", "FT", "FSM", "FK", "FKM", "FPP", "FPIK"];
+const FACULTY_ORDER = ["FH", "FEB", "FISIP", "FIB", "FPsi", "FT", "FSM", "FK", "FKM", "FPP", "FPIK", "SV"];
 
 function getFacultyShort(faculty) {
   return faculty.match(/\(([^)]+)\)/)?.[1] || faculty;
@@ -145,7 +147,8 @@ function renderCatalogFilters() {
     .map(c => `<button type="button" class="filter-chip" data-faculty="${escapeHtml(c.id)}" aria-pressed="${catalogFilter === c.id}">${escapeHtml(c.label)}</button>`)
     .join("");
   const iupHtml = `<button type="button" class="filter-chip" data-iup="1" aria-pressed="${catalogIupOnly}">🌏 Hanya IUP</button>`;
-  $("catalogFilters").innerHTML = facHtml + iupHtml;
+  const d4Html = `<button type="button" class="filter-chip" data-d4="1" aria-pressed="${catalogD4Only}">🛠️ Hanya D4 Vokasi</button>`;
+  $("catalogFilters").innerHTML = facHtml + d4Html + iupHtml;
 
   $("catalogFilters").querySelectorAll("[data-faculty]").forEach(btn => {
     btn.onclick = () => {
@@ -155,6 +158,15 @@ function renderCatalogFilters() {
       renderCatalogGrid();
     };
   });
+  const d4Btn = $("catalogFilters").querySelector("[data-d4]");
+  if (d4Btn) {
+    d4Btn.onclick = () => {
+      AudioFX.click();
+      catalogD4Only = !catalogD4Only;
+      renderCatalogFilters();
+      renderCatalogGrid();
+    };
+  }
   const iupBtn = $("catalogFilters").querySelector("[data-iup]");
   if (iupBtn) {
     iupBtn.onclick = () => {
@@ -177,6 +189,9 @@ function renderCatalogGrid() {
 
   if (catalogFilter !== "ALL") {
     items = items.filter(it => it.facShort === catalogFilter);
+  }
+  if (catalogD4Only) {
+    items = items.filter(it => it.major.degree === "D4");
   }
   if (catalogIupOnly) {
     items = items.filter(it => it.major.hasIUP);
@@ -235,6 +250,7 @@ function renderCatalogGrid() {
         ${g.items.map(({ major: m, matchPercent, facShort }) => {
           const pctClass = matchPercent >= 85 ? "major-pct high" : "major-pct";
           const tags = [`<span>📍 ${escapeHtml(m.campus)}</span>`];
+          if (m.degree === "D4") tags.push(`<span class="tag-d4">🛠️ D4 Terapan</span>`);
           if (m.hasIUP) tags.push(`<span class="tag-iup">🌏 IUP</span>`);
           if (m.psdku?.length) tags.push(`<span class="tag-psdku">🏛 PSDKU</span>`);
           return `
@@ -274,7 +290,7 @@ function renderCatalogGrid() {
 
 function openCatalogScreen() {
   if (!isCatalogUnlocked()) {
-    showToast("Selesaikan 1 quest dulu untuk membuka katalog 54 prodi!");
+    showToast(`Selesaikan 1 quest dulu untuk membuka katalog ${MAJORS.length} prodi!`);
     return;
   }
   const hasVec = !!getLatestUserVector();
@@ -499,7 +515,7 @@ function selectOption(option) {
 }
 
 function renderQuizResult() {
-  const r = engine.result(scope, track);
+  const r = engine.result(scope, track, degree);
   primaryResult = r;
   lastResult = r;
   saveHistory({
@@ -510,6 +526,7 @@ function renderQuizResult() {
     percent: r.matchPercent,
     track,
     scope,
+    degree,
     nickname,
     date: new Date().toLocaleDateString("id-ID"),
     time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }),
@@ -524,7 +541,7 @@ function renderQuizResult() {
   }
 
   $("revealTitle").innerHTML = "Memindai <em>minatmu…</em>";
-  $("revealSub").textContent = "Mencocokkan 10 dimensi minat dengan 54 prodi S1 UNDIP.";
+  $("revealSub").textContent = `Mencocokkan 11 dimensi minat dengan ${MAJORS.length} prodi S1 & D4 Vokasi UNDIP.`;
   show("reveal");
   clearTimeout(revealTimer);
   revealTimer = setTimeout(() => {
@@ -548,6 +565,7 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
   $("resultTagline").textContent = r.top.tagline;
 
   const badges = [`<span class="mini-badge">📍 Kampus ${escapeHtml(r.top.campus)}</span>`];
+  if (r.top.degree === "D4") badges.push(`<span class="mini-badge d4">🛠️ D4 Sekolah Vokasi</span>`);
   if (r.top.hasIUP) badges.push(`<span class="mini-badge iup">🌏 Tersedia IUP</span>`);
   if (scope === "all" && r.top.psdku?.length) {
     r.top.psdku.forEach(p => {
@@ -855,6 +873,7 @@ function bindEvents() {
     AudioFX.click();
     catalogFilter = "ALL";
     catalogIupOnly = false;
+    catalogD4Only = false;
     catalogQuery = "";
     $("catalogSearch").value = "";
     renderCatalogFilters();
@@ -868,7 +887,8 @@ function bindEvents() {
     nickname = $("nickname").value.trim() || "Diponegoro Muda";
     track = $("track").value;
     scope = $("scope").value;
-    engine.begin({ scope, track });
+    degree = $("degree").value;
+    engine.begin({ scope, track, degree });
     renderQuestion();
     show("quiz");
   };

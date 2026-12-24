@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,800;1,9..144,900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261224c">
-  <script type="module" src="js/app.js?v=20261224c"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261224d">
+  <script type="module" src="js/app.js?v=20261224d"></script>
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -55,12 +55,12 @@
         <p class="eyebrow">QUEST KAMPUS DIMULAI, SIAP?</p>
         <h1>Temukan<br><em>panggilanmu.</em></h1>
         <p class="lede">
-          <span class="q-count">12</span> skenario seru berbasis <strong>10 dimensi minat</strong>. Nggak ada jawaban salah—tinggal jujur, dan temukan jurusan S1 UNDIP yang paling nyambung sama kamu.
+          <span class="q-count">14</span> skenario seru berbasis <strong>11 dimensi minat</strong>. Nggak ada jawaban salah—tinggal jujur, dan temukan prodi <strong>S1 maupun D4 Vokasi UNDIP</strong> yang paling nyambung sama kamu.
         </p>
         <ul class="chips">
-          <li>🧭 <span class="q-count">12</span> skenario</li>
-          <li>🧠 10 dimensi minat</li>
-          <li>🎓 54 prodi + PSDKU</li>
+          <li>🧭 <span class="q-count">14</span> skenario</li>
+          <li>🧠 11 dimensi minat</li>
+          <li>🎓 65 prodi (S1 &amp; D4 Vokasi)</li>
         </ul>
         <button id="introBtn" class="primary" type="button">Gas mulai <span>→</span></button>
         <button id="catalogBtn" class="secondary catalog-unlock-btn" type="button" hidden>
@@ -89,6 +89,13 @@
         <select id="scope">
           <option value="all">Semua Kampus (termasuk info PSDKU)</option>
           <option value="main">Kampus Utama (Tembalang &amp; Pleburan)</option>
+        </select>
+
+        <label class="field-label" for="degree">🎓 Jenjang pilihan</label>
+        <select id="degree">
+          <option value="all">Semua Jenjang (S1 &amp; D4 Sekolah Vokasi)</option>
+          <option value="S1">Hanya S1 (Sarjana)</option>
+          <option value="D4">Hanya D4 (Sekolah Vokasi / Terapan)</option>
         </select>
 
         <button id="startBtn" class="primary" type="button">Cuss berangkat <span>→</span></button>
@@ -125,7 +132,7 @@
       <div class="reveal-orb" aria-hidden="true"><span>🧭</span></div>
       <p class="eyebrow">MENGHITUNG KECOCOKAN</p>
       <h1 id="revealTitle">Memindai <em>minatmu…</em></h1>
-      <p id="revealSub">Mencocokkan 10 dimensi minat dengan 54 prodi S1 UNDIP.</p>
+      <p id="revealSub">Mencocokkan 11 dimensi minat dengan 65 prodi S1 &amp; D4 Vokasi UNDIP.</p>
       <div class="reveal-bar" aria-hidden="true"><i></i></div>
     </section>
 
@@ -232,8 +239,8 @@
 
     <section id="catalogScreen" class="screen" hidden>
       <p class="eyebrow">KATALOG TERBUKA</p>
-      <h1>Jelajahi <em>54 prodi.</em></h1>
-      <p class="lede">Disusun rapi per <strong>11 fakultas</strong> UNDIP lengkap dengan % kecocokan dari hasil terakhirmu. Klik kartu untuk melihat detail mata kuliah &amp; karier.</p>
+      <h1>Jelajahi <em>65 prodi.</em></h1>
+      <p class="lede">Disusun rapi per <strong>11 fakultas + Sekolah Vokasi (D4)</strong> lengkap dengan % kecocokan dari hasil terakhirmu. Klik kartu untuk melihat detail mata kuliah &amp; karier.</p>
 
       <div class="catalog-controls">
         <label class="sr-only" for="catalogSearch">Cari jurusan</label>
@@ -248,7 +255,7 @@
       <div id="catalogFilters" class="catalog-filters" role="group" aria-label="Filter fakultas"></div>
 
       <div class="catalog-meta">
-        <span id="catalogCount">54 prodi</span>
+        <span id="catalogCount">65 prodi</span>
         <button id="catalogBackTop" class="clear-btn" type="button">← Beranda</button>
       </div>
 
