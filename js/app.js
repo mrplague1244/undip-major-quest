@@ -4,13 +4,15 @@ import {
   compareMajors,
   getTrackChecklist,
   matchMajor,
-  MAJORS
+  MAJORS,
+  CLUSTERS
 } from "./engine.js";
 import { AudioFX } from "./audio.js";
 import { saveShareCard, shareResult } from "./share.js";
 
 const $ = id => document.getElementById(id);
 const HISTORY_KEY = "undip_quest_history_v2";
+const UNLOCK_KEY = "undip_quest_catalog_unlocked";
 const HISTORY_LIMIT = 10;
 const params = new URLSearchParams(window.location.search);
 const isBoothMode = params.get("mode") === "booth";
@@ -24,6 +26,10 @@ let primaryResult = null;
 let toastTimer = null;
 let revealTimer = null;
 let prevScreen = "home";
+let catalogFilter = "ALL";
+let catalogIupOnly = false;
+let catalogQuery = "";
+let catalogSort = "match";
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -66,6 +72,169 @@ function readHistory() {
   } catch (_) {
     return [];
   }
+}
+
+function isCatalogUnlocked() {
+  if (isBoothMode) return false;
+  try {
+    if (localStorage.getItem(UNLOCK_KEY) === "1") return true;
+  } catch (_) {}
+  return readHistory().length > 0;
+}
+
+function markCatalogUnlocked() {
+  if (isBoothMode) return;
+  try {
+    localStorage.setItem(UNLOCK_KEY, "1");
+  } catch (_) {}
+  updateCatalogButton();
+}
+
+function getLatestUserVector() {
+  if (primaryResult?.userVector) return primaryResult.userVector;
+  const h = readHistory();
+  const withVec = h.find(item => item.userVector && typeof item.userVector === "object");
+  return withVec ? withVec.userVector : null;
+}
+
+function updateCatalogButton() {
+  const btn = $("catalogBtn");
+  const txt = $("catalogBtnText");
+  if (!btn || !txt) return;
+  if (isBoothMode) {
+    btn.hidden = true;
+    return;
+  }
+  btn.hidden = false;
+  const unlocked = isCatalogUnlocked();
+  btn.classList.toggle("unlocked", unlocked);
+  btn.classList.toggle("locked", !unlocked);
+  txt.textContent = unlocked
+    ? `🃏 Jelajahi ${MAJORS.length} Prodi →`
+    : `🔒 Jelajahi ${MAJORS.length} Prodi · Selesaikan 1 quest dulu`;
+}
+
+function renderCatalogFilters() {
+  const chips = [
+    { id: "ALL", label: "Semua" },
+    ...Object.entries(CLUSTERS).map(([id, c]) => ({ id, label: c.short || c.name }))
+  ];
+  const clusterHtml = chips
+    .map(c => `<button type="button" class="filter-chip" data-cluster="${c.id}" aria-pressed="${catalogFilter === c.id}">${escapeHtml(c.label)}</button>`)
+    .join("");
+  const iupHtml = `<button type="button" class="filter-chip" data-iup="1" aria-pressed="${catalogIupOnly}">🌏 Hanya IUP</button>`;
+  $("catalogFilters").innerHTML = clusterHtml + iupHtml;
+
+  $("catalogFilters").querySelectorAll("[data-cluster]").forEach(btn => {
+    btn.onclick = () => {
+      AudioFX.click();
+      catalogFilter = btn.dataset.cluster;
+      renderCatalogFilters();
+      renderCatalogGrid();
+    };
+  });
+  const iupBtn = $("catalogFilters").querySelector("[data-iup]");
+  if (iupBtn) {
+    iupBtn.onclick = () => {
+      AudioFX.click();
+      catalogIupOnly = !catalogIupOnly;
+      renderCatalogFilters();
+      renderCatalogGrid();
+    };
+  }
+}
+
+function renderCatalogGrid() {
+  const q = catalogQuery.trim().toLowerCase();
+  const userVec = getLatestUserVector();
+
+  let items = MAJORS.map(m => {
+    const match = userVec ? matchMajor(userVec, m.id) : null;
+    return { major: m, matchPercent: match ? match.matchPercent : null };
+  });
+
+  if (catalogFilter !== "ALL") {
+    items = items.filter(it => it.major.cluster === catalogFilter);
+  }
+  if (catalogIupOnly) {
+    items = items.filter(it => it.major.hasIUP);
+  }
+  if (q) {
+    items = items.filter(it => {
+      const m = it.major;
+      const hay = [
+        m.name,
+        m.faculty,
+        m.personaTitle,
+        m.campus,
+        ...(m.keyCourses || []),
+        ...(m.careerPaths || [])
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  if (catalogSort === "match" && userVec) {
+    items.sort((a, b) => (b.matchPercent || 0) - (a.matchPercent || 0) || a.major.name.localeCompare(b.major.name, "id"));
+  } else {
+    items.sort((a, b) => a.major.name.localeCompare(b.major.name, "id"));
+  }
+
+  $("catalogCount").textContent = `Menampilkan ${items.length} dari ${MAJORS.length} prodi`;
+  $("catalogEmpty").hidden = items.length > 0;
+  if (!items.length) {
+    $("catalogGrid").innerHTML = "";
+    return;
+  }
+
+  $("catalogGrid").innerHTML = items.map(({ major: m, matchPercent }) => {
+    const facShort = m.faculty.match(/\(([^)]+)\)/)?.[1] || m.faculty;
+    const pctClass = matchPercent >= 85 ? "major-pct high" : "major-pct";
+    const tags = [`<span>📍 ${escapeHtml(m.campus)}</span>`];
+    if (m.hasIUP) tags.push(`<span class="tag-iup">🌏 IUP</span>`);
+    if (m.psdku?.length) tags.push(`<span class="tag-psdku">🏛 PSDKU</span>`);
+    return `
+      <button type="button" class="major-card" data-id="${escapeHtml(m.id)}" data-pct="${matchPercent ?? ""}">
+        <div class="major-card-top">
+          <span class="major-fac">${escapeHtml(facShort)}</span>
+          ${matchPercent !== null ? `<span class="${pctClass}">${matchPercent}%</span>` : ""}
+        </div>
+        <h3>${escapeHtml(m.name)}</h3>
+        <p class="major-persona">${escapeHtml(m.personaTitle)}</p>
+        <div class="major-tags">${tags.join("")}</div>
+      </button>
+    `;
+  }).join("");
+
+  $("catalogGrid").querySelectorAll(".major-card").forEach(card => {
+    card.onclick = () => {
+      AudioFX.click();
+      const id = card.dataset.id;
+      const pct = card.dataset.pct ? Number(card.dataset.pct) : 85;
+      const userVecNow = getLatestUserVector();
+      const rebuilt = buildResultFromId(id, {
+        matchPercent: pct,
+        track,
+        scope,
+        userVector: userVecNow
+      });
+      if (!rebuilt) return;
+      primaryResult = rebuilt;
+      displayResult(rebuilt, { celebrate: false });
+    };
+  });
+}
+
+function openCatalogScreen() {
+  if (!isCatalogUnlocked()) {
+    showToast("Selesaikan 1 quest dulu untuk membuka katalog 54 prodi!");
+    return;
+  }
+  const hasVec = !!getLatestUserVector();
+  $("catalogSort").value = hasVec ? catalogSort : "az";
+  renderCatalogFilters();
+  renderCatalogGrid();
+  show("catalogScreen");
 }
 
 function saveHistory(entry) {
@@ -143,6 +312,7 @@ function clearAllHistory() {
 
 function renderHistory() {
   updateHistoryBadge();
+  updateCatalogButton();
   if (isBoothMode) {
     $("history").innerHTML = "";
     return;
@@ -299,6 +469,7 @@ function renderQuizResult() {
     userVector: r.userVector,
     ts: Date.now()
   });
+  markCatalogUnlocked();
 
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) {
     displayResult(r, { celebrate: true });
@@ -613,6 +784,35 @@ function bindEvents() {
     AudioFX.click();
     show("setup");
   };
+  $("catalogBtn").onclick = () => {
+    AudioFX.click();
+    openCatalogScreen();
+  };
+  $("catalogBackBtn").onclick = () => {
+    AudioFX.click();
+    resetToHome();
+  };
+  $("catalogBackTop").onclick = () => {
+    AudioFX.click();
+    resetToHome();
+  };
+  $("catalogSearch").oninput = e => {
+    catalogQuery = e.target.value;
+    renderCatalogGrid();
+  };
+  $("catalogSort").onchange = e => {
+    catalogSort = e.target.value;
+    renderCatalogGrid();
+  };
+  $("catalogResetFilter").onclick = () => {
+    AudioFX.click();
+    catalogFilter = "ALL";
+    catalogIupOnly = false;
+    catalogQuery = "";
+    $("catalogSearch").value = "";
+    renderCatalogFilters();
+    renderCatalogGrid();
+  };
   $("setupBack").onclick = () => show("home");
   $("nickname").onkeydown = e => {
     if (e.key === "Enter") $("startBtn").click();
@@ -700,6 +900,7 @@ function init() {
 
   bindEvents();
   updateHistoryBadge();
+  updateCatalogButton();
 
   const sharedId = params.get("r");
   if (sharedId) {

@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,800;1,9..144,900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261224">
-  <script type="module" src="js/app.js?v=20261224"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261224b">
+  <script type="module" src="js/app.js?v=20261224b"></script>
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -63,6 +63,9 @@
           <li>🎓 54 prodi + PSDKU</li>
         </ul>
         <button id="introBtn" class="primary" type="button">Gas mulai <span>→</span></button>
+        <button id="catalogBtn" class="secondary catalog-unlock-btn" type="button" hidden>
+          <span id="catalogBtnText">🔒 Jelajahi 54 Prodi</span>
+        </button>
       </div>
       <aside id="history" class="history"></aside>
     </section>
@@ -225,6 +228,37 @@
         </div>
       </div>
       <button id="historyBackBtn" class="text-btn" type="button">← Kembali</button>
+    </section>
+
+    <section id="catalogScreen" class="screen" hidden>
+      <p class="eyebrow">KATALOG TERBUKA</p>
+      <h1>Jelajahi <em>54 prodi.</em></h1>
+      <p class="lede">Koleksi lengkap program S1 UNDIP, diurutkan sesuai profil minat terakhirmu. Klik kartu untuk melihat detail mata kuliah &amp; karier.</p>
+
+      <div class="catalog-controls">
+        <label class="sr-only" for="catalogSearch">Cari jurusan</label>
+        <input id="catalogSearch" class="catalog-search" type="search" placeholder="🔍 Cari jurusan, fakultas, atau karier…">
+        <label class="sr-only" for="catalogSort">Urutkan jurusan</label>
+        <select id="catalogSort" class="catalog-sort">
+          <option value="match">Urut: Paling cocok</option>
+          <option value="az">Urut: A–Z</option>
+        </select>
+      </div>
+
+      <div id="catalogFilters" class="catalog-filters" role="group" aria-label="Filter klaster jurusan"></div>
+
+      <div class="catalog-meta">
+        <span id="catalogCount">54 prodi</span>
+        <button id="catalogBackTop" class="clear-btn" type="button">← Beranda</button>
+      </div>
+
+      <div id="catalogGrid" class="catalog-grid"></div>
+      <div id="catalogEmpty" class="catalog-empty" hidden>
+        <p>Nggak ada prodi yang cocok dengan pencarianmu.</p>
+        <button id="catalogResetFilter" class="secondary" type="button">Reset filter</button>
+      </div>
+
+      <button id="catalogBackBtn" class="text-btn" type="button">← Kembali ke beranda</button>
     </section>
   </main>
 
