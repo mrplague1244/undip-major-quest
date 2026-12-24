@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,800;1,9..144,900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261224k">
-  <script type="module" src="js/app.js?v=20261224k"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261224l">
+  <script type="module" src="js/app.js?v=20261224l"></script>
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -190,9 +190,17 @@
         <ul id="careerPaths" class="pill-list career"></ul>
         <h3 class="mt-sm">Bekal petualanganmu</h3>
         <ul id="starterPack"></ul>
-        <div class="checklist-box">
-          <h4 id="trackChecklistTitle">Checklist persiapan</h4>
+        <div class="checklist-box track-insights-box">
+          <div class="ti-head">
+            <h4 id="trackChecklistTitle">Checklist persiapan</h4>
+            <div id="trackSwitcher" class="ti-switcher" role="group" aria-label="Pilih jalur masuk"></div>
+          </div>
+          <div id="trackInsightsContent" class="ti-content"></div>
           <ul id="trackChecklist"></ul>
+          <a id="trackPortalBtn" class="ti-portal-btn" href="https://snpmb.id/" target="_blank" rel="noopener noreferrer">
+            <span id="trackPortalLabel">🔗 Cek di SIDATA SNPMB</span>
+            <span aria-hidden="true">↗</span>
+          </a>
         </div>
       </div>
 

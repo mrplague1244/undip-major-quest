@@ -9,6 +9,7 @@ import {
 } from "./engine.js";
 import { AudioFX } from "./audio.js";
 import { saveShareCard, shareResult } from "./share.js";
+import { getMajorTrackInsights, OFFICIAL_PORTALS } from "./data/trackInsights.js";
 
 const $ = id => document.getElementById(id);
 const HISTORY_KEY = "undip_quest_history_v2";
@@ -20,6 +21,7 @@ const isBoothMode = params.get("mode") === "booth";
 const engine = new QuestEngine();
 let scope = "all";
 let track = "SNBP";
+let viewTrack = "SNBP";
 let degree = "all";
 let nickname = "Diponegoro Muda";
 let lastResult = null;
@@ -708,9 +710,8 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
   $("keyCourses").innerHTML = r.top.keyCourses.map(c => `<li>${escapeHtml(c)}</li>`).join("");
   $("careerPaths").innerHTML = r.top.careerPaths.map(c => `<li>${escapeHtml(c)}</li>`).join("");
   $("starterPack").innerHTML = r.top.starterPack.map(x => `<li>${escapeHtml(x)}</li>`).join("");
-  const checklist = getTrackChecklist(track);
-  $("trackChecklistTitle").textContent = `🗺 ${checklist.title}`;
-  $("trackChecklist").innerHTML = checklist.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("");
+  viewTrack = String(track).startsWith("IUP") ? "IUP" : track;
+  renderTrackInsights(r.top, viewTrack);
 
   const runnersList = isPreview && primaryResult ? primaryResult.runners : r.runners;
   const backChip = isPreview && primaryResult
@@ -796,6 +797,100 @@ function openTab(n) {
   document.querySelectorAll(".tab-body").forEach(p => {
     p.hidden = p.dataset.panel !== n;
   });
+}
+
+function renderTrackInsights(major, selectedTrack) {
+  const activeTrack = String(selectedTrack).startsWith("IUP") ? "IUP" : selectedTrack;
+  const switcher = $("trackSwitcher");
+  const content = $("trackInsightsContent");
+  const portalBtn = $("trackPortalBtn");
+  const portalLabel = $("trackPortalLabel");
+  if (!switcher || !content) return;
+
+  const trackOptions = [
+    { id: "SNBP", label: "SNBP" },
+    { id: "UTBK-SNBT", label: "UTBK-SNBT" },
+    { id: "UM UNDIP", label: "UM" },
+    { id: "IUP", label: "IUP" }
+  ];
+  switcher.innerHTML = trackOptions
+    .map(t => `<button type="button" class="ti-chip" data-track="${t.id}" aria-pressed="${activeTrack === t.id}">${t.label}</button>`)
+    .join("");
+  switcher.querySelectorAll(".ti-chip").forEach(btn => {
+    btn.onclick = () => {
+      AudioFX.click();
+      viewTrack = btn.dataset.track;
+      renderTrackInsights(major, viewTrack);
+    };
+  });
+
+  const info = getMajorTrackInsights(major);
+  const checklist = getTrackChecklist(activeTrack);
+  $("trackChecklistTitle").textContent = `🗺 ${checklist.title}`;
+  $("trackChecklist").innerHTML = checklist.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("");
+
+  if (activeTrack === "SNBP") {
+    content.innerHTML = `
+      <div class="ti-metric-row">
+        <div>
+          <div class="ti-metric-label">Acuan rata-rata rapor (estimasi)</div>
+          <div class="ti-metric-val">${escapeHtml(info.snbp.raporRange)}</div>
+        </div>
+        <span class="ti-tier ${info.tier.cls}">Keketatan: ${escapeHtml(info.tier.label)}</span>
+      </div>
+      <div>
+        <div class="ti-subhead">📘 Mapel pendukung rapor utama</div>
+        <div class="ti-pills">${info.snbp.mapelPendukung.map(m => `<span>${escapeHtml(m)}</span>`).join("")}</div>
+      </div>
+      <p class="ti-note">${escapeHtml(info.snbp.note)}</p>
+      <p class="ti-disclaimer">*Estimasi acuan umum (bukan batas nilai resmi SNPMB/UNDIP). Keputusan seleksi juga dipengaruhi indeks sekolah &amp; prestasi.</p>
+    `;
+    portalBtn.href = OFFICIAL_PORTALS.snpmb.url;
+    portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.snpmb.label}`;
+  } else if (activeTrack === "UTBK-SNBT") {
+    content.innerHTML = `
+      <div class="ti-metric-row">
+        <div>
+          <div class="ti-metric-label">Target skor tryout UTBK (estimasi)</div>
+          <div class="ti-metric-val">${escapeHtml(info.utbk.scoreRange)}</div>
+        </div>
+        <span class="ti-tier ${info.tier.cls}">Keketatan: ${escapeHtml(info.tier.label)}</span>
+      </div>
+      <div>
+        <div class="ti-subhead">🎯 3 subtes prioritas</div>
+        <div class="ti-pills subtest">${info.utbk.subtestFocus.map(s => `<span>${escapeHtml(s)}</span>`).join("")}</div>
+      </div>
+      <p class="ti-disclaimer">*SNPMB &amp; UNDIP tidak merilis passing grade atau nilai minimal subtes resmi. Gunakan rentang ini sebagai target latihan tryout, bukan batas kelulusan pasti.</p>
+    `;
+    portalBtn.href = OFFICIAL_PORTALS.snpmb.url;
+    portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.snpmb.label}`;
+  } else if (activeTrack === "UM UNDIP") {
+    content.innerHTML = `
+      <div class="ti-metric-row">
+        <div>
+          <div class="ti-metric-label">Jalur mandiri</div>
+          <div class="ti-metric-val">${info.um.isVokasi ? "UM Vokasi / JPSV" : "UM S1 UNDIP"}</div>
+        </div>
+        <span class="ti-tier ${info.tier.cls}">Keketatan: ${escapeHtml(info.tier.label)}</span>
+      </div>
+      <p class="ti-note">${escapeHtml(info.um.note)}</p>
+    `;
+    portalBtn.href = OFFICIAL_PORTALS.pmb.url;
+    portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.pmb.label}`;
+  } else {
+    content.innerHTML = `
+      <div class="ti-metric-row">
+        <div>
+          <div class="ti-metric-label">Status kelas internasional</div>
+          <div class="ti-metric-val">${info.iup.available ? "Tersedia IUP" : "Belum tersedia IUP"}</div>
+        </div>
+        <span class="ti-tier ${info.iup.available ? "tier-mid" : "tier-mod"}">${info.iup.available ? "🌏 Ada IUP" : "Reguler"}</span>
+      </div>
+      <p class="ti-note">${escapeHtml(info.iup.note)}</p>
+    `;
+    portalBtn.href = OFFICIAL_PORTALS.iup.url;
+    portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.iup.label}`;
+  }
 }
 
 function populateDreamSelect(excludeId) {

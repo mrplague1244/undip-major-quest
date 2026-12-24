@@ -10,6 +10,7 @@ import {
   matchMajor,
   getTrackChecklist
 } from "../js/engine.js";
+import { getMajorTrackInsights } from "../js/data/trackInsights.js";
 
 const errors = [];
 const warnings = [];
@@ -160,6 +161,17 @@ for (const tr of ["SNBP", "UTBK-SNBT", "UM UNDIP", "IUP"]) {
   const cl = getTrackChecklist(tr);
   if (!cl || !Array.isArray(cl.tips) || cl.tips.length < 3) {
     errors.push(`getTrackChecklist invalid for track: ${tr}`);
+  }
+}
+
+// Test SNBP & UTBK track insights for every major
+for (const m of MAJORS) {
+  const ti = getMajorTrackInsights(m);
+  if (!ti?.snbp?.mapelPendukung?.length || !ti.snbp.raporRange) {
+    errors.push(`Missing SNBP insights for ${m.id}`);
+  }
+  if (!ti?.utbk?.subtestFocus?.length || !ti.utbk.scoreRange) {
+    errors.push(`Missing UTBK insights for ${m.id}`);
   }
 }
 
