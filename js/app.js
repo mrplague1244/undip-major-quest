@@ -33,6 +33,7 @@ let catalogIupOnly = false;
 let catalogD4Only = false;
 let catalogQuery = "";
 let catalogSort = "match";
+let catalogSearchTimer = null;
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -728,10 +729,14 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
         openTab("why");
         return;
       }
+      const userVecNow = primaryResult?.hasCustomVector ? primaryResult.userVector : null;
+      const personalMatch = userVecNow ? matchMajor(userVecNow, id) : null;
       const preview = buildResultFromId(id, {
-        matchPercent: Number(btn.dataset.pct) || 80,
+        matchPercent: personalMatch ? personalMatch.matchPercent : (Number(btn.dataset.pct) || 80),
         track,
-        scope
+        scope,
+        userVector: userVecNow,
+        runnersBy: "major"
       });
       if (preview) {
         displayResult(preview, { celebrate: false, isPreview: true });
@@ -966,7 +971,8 @@ function bindEvents() {
   };
   $("catalogSearch").oninput = e => {
     catalogQuery = e.target.value;
-    renderCatalogGrid();
+    clearTimeout(catalogSearchTimer);
+    catalogSearchTimer = setTimeout(renderCatalogGrid, 120);
   };
   $("catalogSort").onchange = e => {
     catalogSort = e.target.value;
