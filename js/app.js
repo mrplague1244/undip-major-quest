@@ -27,6 +27,7 @@ let primaryResult = null;
 let toastTimer = null;
 let revealTimer = null;
 let prevScreen = "home";
+let resultOrigin = "quiz";
 let catalogFilter = "ALL";
 let catalogIupOnly = false;
 let catalogD4Only = false;
@@ -283,6 +284,7 @@ function renderCatalogGrid() {
       });
       if (!rebuilt) return;
       primaryResult = rebuilt;
+      resultOrigin = "catalog";
       displayResult(rebuilt, { celebrate: false });
     };
   });
@@ -349,6 +351,7 @@ function openHistoryEntry(entry) {
   track = entryTrack;
   scope = entryScope;
   primaryResult = rebuilt;
+  resultOrigin = "history";
   displayResult(rebuilt, { celebrate: false });
 }
 
@@ -515,6 +518,7 @@ function selectOption(option) {
 }
 
 function renderQuizResult() {
+  resultOrigin = "quiz";
   const r = engine.result(scope, track, degree);
   primaryResult = r;
   lastResult = r;
@@ -555,9 +559,23 @@ function renderQuizResult() {
 
 function displayResult(r, { celebrate = false, isPreview = false } = {}) {
   lastResult = r;
+  const backBtn = $("resultBackBtn");
+  if (backBtn) {
+    if (resultOrigin === "catalog") {
+      backBtn.textContent = "← Kembali ke Katalog";
+      backBtn.hidden = false;
+    } else if (resultOrigin === "history") {
+      backBtn.textContent = "← Kembali ke Riwayat";
+      backBtn.hidden = false;
+    } else {
+      backBtn.hidden = true;
+    }
+  }
   $("resultGreeting").textContent = isPreview
     ? `Mengintip opsi alternatif 👀`
-    : `Quest kelar, ${nickname}! 🎉`;
+    : resultOrigin === "catalog"
+      ? r.top.name
+      : `Quest kelar, ${nickname}! 🎉`;
   $("matchPercent").textContent = `${r.matchPercent}%`;
   $("personaBadge").textContent = `✦ ${r.top.personaTitle}`;
   $("resultFaculty").textContent = r.top.faculty;
@@ -828,6 +846,17 @@ function bindEvents() {
     e.preventDefault();
     resetToHome();
   };
+  $("resultBackBtn").onclick = () => {
+    AudioFX.click();
+    if (resultOrigin === "catalog") {
+      show("catalogScreen");
+    } else if (resultOrigin === "history") {
+      renderHistoryScreen();
+      show("historyScreen");
+    } else {
+      resetToHome();
+    }
+  };
   $("historyBtn").onclick = () => {
     AudioFX.click();
     openHistoryScreen();
@@ -983,6 +1012,7 @@ function init() {
       nickname = sharedName;
       track = sharedTrack;
       primaryResult = sharedResult;
+      resultOrigin = "share";
       displayResult(sharedResult, { celebrate: false });
       return;
     }
