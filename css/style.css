@@ -213,6 +213,13 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 #starterPack li{padding-left:22px;position:relative;font-weight:600;line-height:1.4;padding-block:5px;color:var(--ink)}
 #starterPack li::before{content:"✦";position:absolute;left:0;color:var(--gold)}
 
+.personal-match-box{margin-top:20px;padding:14px 16px;border-radius:14px;background:#fffdf4;border:2px solid #dcc98f}
+.pm-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.pm-head h4{margin:0;font-size:13.5px;color:var(--navy)}
+.personal-match-box p{margin:0!important;font-size:13.5px!important;line-height:1.55!important;color:#463d2b!important}
+.pm-traits{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pm-traits span{padding:4px 9px;border-radius:99px;background:#efe4c2;color:var(--navy);font-size:11.5px;font-weight:700}
+
 .iup-note{margin:18px 0 0;background:var(--gold-l);border:1px dashed var(--gold);border-radius:10px;padding:10px 12px;color:#765c08;font-size:13px;font-weight:700}
 .iup-note:empty{display:none}
 

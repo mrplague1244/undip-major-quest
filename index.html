@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,800;1,9..144,900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261224g">
-  <script type="module" src="js/app.js?v=20261224g"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261224h">
+  <script type="module" src="js/app.js?v=20261224h"></script>
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -138,7 +138,7 @@
 
     <section id="result" class="screen" hidden>
       <div class="result-eyebrow-row">
-        <p class="eyebrow">HASIL QUEST</p>
+        <p class="eyebrow" id="resultEyebrow">HASIL QUEST</p>
         <button id="resultBackBtn" class="clear-btn result-back-btn" type="button" hidden>← Kembali ke Katalog</button>
       </div>
       <h1 id="resultGreeting"></h1>
@@ -164,17 +164,18 @@
       </article>
 
       <div class="tabs" role="tablist" aria-label="Detail hasil">
-        <button class="tab" role="tab" data-tab="why" aria-selected="true" type="button">🎯 Profil &amp; Alasan</button>
+        <button class="tab" role="tab" data-tab="why" id="whyTabBtn" aria-selected="true" type="button">🎯 Profil &amp; Alasan</button>
         <button class="tab" role="tab" data-tab="pack" aria-selected="false" type="button">📚 Kuliah &amp; Karier</button>
         <button class="tab" role="tab" data-tab="more" aria-selected="false" type="button">🚩 Opsi lain</button>
         <button class="tab" role="tab" data-tab="share" aria-selected="false" type="button">📤 Bagikan</button>
       </div>
 
       <div class="tab-body" data-panel="why" role="tabpanel">
-        <h3>Kenapa kamu cocok banget</h3>
+        <h3 id="reasonHeading">Kenapa kamu cocok banget</h3>
         <p id="resultReason"></p>
-        <h4 class="subhead">Profil minat teratasmu</h4>
+        <h4 id="traitHeading" class="subhead">Profil minat teratasmu</h4>
         <div id="traitBars" class="trait-bars"></div>
+        <div id="personalMatchBox" class="personal-match-box" hidden></div>
         <div id="iupNote" class="iup-note"></div>
       </div>
 
