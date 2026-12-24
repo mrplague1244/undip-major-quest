@@ -845,8 +845,8 @@ function renderTrackInsights(major, selectedTrack) {
       <p class="ti-note">${escapeHtml(info.snbp.note)}</p>
       <p class="ti-disclaimer">*Estimasi acuan umum (bukan batas nilai resmi SNPMB/UNDIP). Keputusan seleksi juga dipengaruhi indeks sekolah &amp; prestasi.</p>
     `;
-    portalBtn.href = OFFICIAL_PORTALS.snpmb.url;
-    portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.snpmb.label}`;
+    portalBtn.href = OFFICIAL_PORTALS.analitica.url;
+    portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.analitica.label}`;
   } else if (activeTrack === "UTBK-SNBT") {
     content.innerHTML = `
       <div class="ti-metric-row">
@@ -862,8 +862,8 @@ function renderTrackInsights(major, selectedTrack) {
       </div>
       <p class="ti-disclaimer">*SNPMB &amp; UNDIP tidak merilis passing grade atau nilai minimal subtes resmi. Gunakan rentang ini sebagai target latihan tryout, bukan batas kelulusan pasti.</p>
     `;
-    portalBtn.href = OFFICIAL_PORTALS.snpmb.url;
-    portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.snpmb.label}`;
+    portalBtn.href = OFFICIAL_PORTALS.analitica.url;
+    portalLabel.textContent = `🔗 ${OFFICIAL_PORTALS.analitica.label}`;
   } else if (activeTrack === "UM UNDIP") {
     content.innerHTML = `
       <div class="ti-metric-row">
