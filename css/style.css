@@ -89,6 +89,8 @@ svg.ico{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;strok
 .major-pct.high{background:#14532d;color:#dcfce7}
 .major-card h3{margin:2px 0 0;font-size:19px;line-height:1.18;color:var(--navy)}
 .major-persona{margin:0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.35}
+.major-ukt{margin:2px 0 0;font-size:12px;font-weight:800;color:var(--navy)}
+.major-ukt small{font-weight:600;color:var(--muted)}
 .major-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
 .major-tags span{padding:3px 8px;border-radius:99px;background:#efe4c2;color:var(--navy);font-size:11px;font-weight:700}
 .major-tags span.tag-iup{background:#e0f2fe;color:#0c4a6e}
@@ -194,6 +196,14 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 .mini-badge.iup{background:#e0f2fe;border-color:#7dd3fc;color:#0c4a6e}
 .mini-badge.d4{background:#fef3c7;border-color:#fcd34d;color:#92400e}
 .mini-badge.psdku{background:#dcfce7;border-color:#86efac;color:#14532d}
+.card-tuition{margin-top:16px;padding:12px 14px;border-radius:12px;background:#fffdf6;border:1.5px solid #dfd0a0}
+.card-tuition-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-tuition-label{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.card-tuition-val{display:block;margin-top:2px;font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:900;color:var(--navy);line-height:1.15}
+.card-tuition-val small{font-family:"Plus Jakarta Sans",sans-serif;font-size:11.5px;font-weight:700;color:var(--muted)}
+.card-tuition-btn{flex:0 0 auto;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid #d4c28a;background:#efe4c2;color:var(--navy);font-size:12px;font-weight:800;white-space:nowrap}
+.card-tuition-btn:hover{background:#e5d6aa;border-color:var(--teal)}
+.card-tuition-sub{margin:8px 0 0!important;padding-top:8px;border-top:1px dashed #e2d4ad;font-size:11.5px!important;font-weight:700;color:var(--muted)!important;line-height:1.4!important}
 .major-web-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:46px;margin-top:16px;padding:0 16px;border-radius:12px;border:1.5px solid #1a5f7a55;background:#eef6f8;color:var(--navy);text-decoration:none;font-size:13.5px;font-weight:800;transition:background .18s,border-color .18s,transform .15s}
 @media(hover:hover){.major-web-btn:hover{background:#dceef3;border-color:var(--teal)}}
 .major-web-btn:active{transform:scale(.985)}
@@ -283,6 +293,13 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 .ti-stat{padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #e4d6b0;text-align:center}
 .ti-stat small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em}
 .ti-stat b{display:block;margin-top:2px;font-size:16px;font-weight:900;color:var(--navy)}
+.ukt-block{display:grid;gap:6px}
+.ukt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+@media(max-width:420px){.ukt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ukt-cell{padding:7px 6px;border-radius:8px;background:#fff;border:1px solid #e4d6b0;text-align:center}
+.ukt-cell small{display:block;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase}
+.ukt-cell b{display:block;margin-top:2px;font-size:12.5px;font-weight:800;color:var(--navy);white-space:nowrap}
+.ukt-psdku-box{padding:10px;border-radius:10px;background:#f2f8f5;border:1px dashed #86efac}
 .ti-subhead{font-size:11.5px;font-weight:800;color:var(--navy);margin:2px 0 4px}
 .ti-pills{display:flex;flex-wrap:wrap;gap:6px}
 .ti-pills span{padding:4px 9px;border-radius:8px;background:#fff;border:1px solid #d4c28a;color:var(--navy);font-size:12px;font-weight:700}
@@ -363,7 +380,7 @@ input:focus,select:focus{border-color:var(--teal);outline:none;box-shadow:0 0 0 
 
 /* ===== Toast & Clean Mode ===== */
 .toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));translate:-50% 0;z-index:20;padding:12px 20px;border-radius:99px;background:#002B5B;color:var(--gold);border:1.5px solid var(--gold);font-size:14px;font-weight:800;box-shadow:0 12px 30px #0008;animation:enter .25s ease both}
-.clean-mode .topbar,.clean-mode .tabs,.clean-mode .tab-body,.clean-mode .booth-bar,.clean-mode .major-web-btn{display:none}
+.clean-mode .topbar,.clean-mode .tabs,.clean-mode .tab-body,.clean-mode .booth-bar,.clean-mode .major-web-btn,.clean-mode .card-tuition{display:none}
 #cleanExit{display:none}
 .clean-mode #cleanExit{display:block;position:fixed;z-index:6;right:16px;bottom:max(16px,env(safe-area-inset-bottom));width:auto;padding:0 16px;min-height:44px;opacity:.75}
 

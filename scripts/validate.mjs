@@ -13,6 +13,7 @@ import {
   TRAIT_EXPOSURE
 } from "../js/engine.js";
 import { getMajorTrackInsights } from "../js/data/trackInsights.js";
+import { TUITION_2026 } from "../js/data/tuition.js";
 
 const errors = [];
 const warnings = [];
@@ -177,6 +178,23 @@ for (const m of MAJORS) {
   }
   if (!ti?.utbk?.subtestFocus?.length || !ti.utbk.quota || !ti.utbk.applicants || ti.utbk.tightness === null) {
     errors.push(`Missing UTBK SNPMB 2026 insights for ${m.id}`);
+  }
+
+  // Test official TA 2026/2027 UKT/IPI tuition data for every major
+  const tu = TUITION_2026[m.id];
+  if (!tu) {
+    errors.push(`Missing TUITION_2026 entry for ${m.id}`);
+    continue;
+  }
+  const expectedGol = m.degree === "D4" ? 7 : 8;
+  if (!Array.isArray(tu.ukt) || tu.ukt.length !== expectedGol) {
+    errors.push(`Major ${m.id} expected ${expectedGol} UKT groups, got ${tu.ukt?.length}`);
+  }
+  if (m.degree === "S1" && (!Array.isArray(tu.ipi) || tu.ipi.length !== 2)) {
+    errors.push(`S1 major ${m.id} missing UM Reguler IPI [gol1, gol2]`);
+  }
+  if (Boolean(m.hasIUP) !== Boolean(tu.iup)) {
+    errors.push(`IUP mismatch for ${m.id}: majors.hasIUP=${m.hasIUP}, tuition.iup=${Boolean(tu.iup)}`);
   }
 }
 

@@ -10,6 +10,7 @@ import {
 import { AudioFX } from "./audio.js";
 import { saveShareCard, shareResult } from "./share.js";
 import { getMajorTrackInsights, OFFICIAL_PORTALS } from "./data/trackInsights.js";
+import { getMajorTuition, formatRp, formatRpShort, formatUktRangeShort } from "./data/tuition.js";
 
 const $ = id => document.getElementById(id);
 const HISTORY_KEY = "undip_quest_history_v2";
@@ -244,6 +245,7 @@ function renderCatalogGrid() {
           if (m.degree === "D4") tags.push(`<span class="tag-d4">🛠️ D4 Terapan</span>`);
           if (m.hasIUP) tags.push(`<span class="tag-iup">🌏 IUP</span>`);
           if (m.psdku?.length) tags.push(`<span class="tag-psdku">🏛 PSDKU</span>`);
+          const uktShort = formatUktRangeShort(m.id);
           return `
             <button type="button" class="major-card" data-id="${escapeHtml(m.id)}" data-pct="${matchPercent ?? ""}">
               <div class="major-card-top">
@@ -252,6 +254,7 @@ function renderCatalogGrid() {
               </div>
               <h3>${escapeHtml(m.name)}</h3>
               <p class="major-persona">${escapeHtml(m.personaTitle)}</p>
+              ${uktShort ? `<p class="major-ukt">UKT ${escapeHtml(uktShort)} <small>/ smt</small></p>` : ""}
               <div class="major-tags">${tags.join("")}</div>
             </button>
           `;
@@ -583,6 +586,7 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
     });
   }
   $("resultBadges").innerHTML = badges.join("");
+  renderCardTuition(r.top);
   const webBtn = $("majorWebsiteBtn");
   const webLabel = $("majorWebsiteLabel");
   if (webBtn && webLabel) {
@@ -790,6 +794,74 @@ function openTab(n) {
   });
 }
 
+function renderUktGrid(uktArr, title = "") {
+  if (!uktArr?.length) return "";
+  return `
+    <div class="ukt-block">
+      ${title ? `<div class="ti-subhead">${escapeHtml(title)}</div>` : ""}
+      <div class="ukt-grid">
+        ${uktArr.map((val, i) => `
+          <div class="ukt-cell">
+            <small>Gol ${i + 1}</small>
+            <b>${escapeHtml(formatRpShort(val))}</b>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+}
+
+function renderCardTuition(major) {
+  const el = $("resultTuition");
+  if (!el) return;
+  const t = getMajorTuition(major.id);
+  if (!t) {
+    el.hidden = true;
+    el.innerHTML = "";
+    return;
+  }
+  const uktRange = `Rp ${formatRpShort(t.ukt[0])} – ${formatRpShort(t.ukt[t.ukt.length - 1])}`;
+  const bits = [];
+  if (t.ipi) bits.push(`IPI UM: Rp ${formatRpShort(t.ipi[0])} / ${formatRpShort(t.ipi[1])}`);
+  if (t.iup) {
+    const iupUkt = t.iup.domestic
+      ? `Rp ${formatRpShort(t.iup.domestic.ukt)} (DN) / ${formatRpShort(t.iup.international.ukt)} (LN)`
+      : `Rp ${formatRpShort(t.iup.ukt)}/smt`;
+    bits.push(`IUP: ${iupUkt}`);
+  }
+  el.innerHTML = `
+    <div class="card-tuition-row">
+      <div>
+        <span class="card-tuition-label">UKT TA 2026/2027 (Gol 1–${t.ukt.length})</span>
+        <strong class="card-tuition-val">${escapeHtml(uktRange)} <small>/ smt</small></strong>
+      </div>
+      <button type="button" class="card-tuition-btn" id="openTuitionBtn">Rincian →</button>
+    </div>
+    ${bits.length ? `<p class="card-tuition-sub">${escapeHtml(bits.join("  ·  "))}</p>` : ""}
+  `;
+  el.hidden = false;
+  const btn = $("openTuitionBtn");
+  if (btn) {
+    btn.onclick = () => {
+      AudioFX.click();
+      openTab("pack");
+      setTimeout(() => {
+        $("trackInsightsContent")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }, 60);
+    };
+  }
+}
+
+function renderPsdkuTuition(psdkuList, includeIpi = false) {
+  if (!psdkuList?.length) return "";
+  return psdkuList.map(p => `
+    <div class="ukt-psdku-box">
+      <div class="ti-subhead">${escapeHtml(p.campus)}${includeIpi && p.ipi ? ` · IPI Gol 1: ${escapeHtml(formatRp(p.ipi[0]))}${p.ipi[1] ? ` | Gol 2: ${escapeHtml(formatRp(p.ipi[1]))}` : " | Gol 2: —"}` : ""}</div>
+      ${renderUktGrid(p.ukt)}
+    </div>
+  `).join("");
+}
+
 function renderTrackInsights(major, selectedTrack) {
   const activeTrack = String(selectedTrack).startsWith("IUP") ? "IUP" : selectedTrack;
   const switcher = $("trackSwitcher");
@@ -816,6 +888,7 @@ function renderTrackInsights(major, selectedTrack) {
   });
 
   const info = getMajorTrackInsights(major);
+  const tuition = getMajorTuition(major.id);
   const checklist = getTrackChecklist(activeTrack);
   $("trackChecklistTitle").textContent = `🗺 ${checklist.title}`;
   $("trackChecklist").innerHTML = checklist.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("");
@@ -842,7 +915,9 @@ function renderTrackInsights(major, selectedTrack) {
         <div class="ti-subhead">📘 Mapel pendukung rapor utama</div>
         <div class="ti-pills">${s.mapelPendukung.map(m => `<span>${escapeHtml(m)}</span>`).join("")}</div>
       </div>
-      <p class="ti-disclaimer">*Data kuota, peminat &amp; diterima bersumber dari SNPMB 2026 (dirangkum Analitica). SNPMB tidak merilis batas nilai rapor resmi.</p>
+      ${tuition ? renderUktGrid(tuition.ukt, `UKT / semester TA 2026/2027 (Gol 1–${tuition.ukt.length})`) : ""}
+      ${tuition?.psdku ? renderPsdkuTuition(tuition.psdku, false) : ""}
+      <p class="ti-disclaimer">*Data kuota/peminat bersumber dari SNPMB 2026 (Analitica). Nominal UKT (Rp/semester) bersumber dari dokumen resmi biaya pendidikan UNDIP TA 2026/2027.</p>
     `;
     portalBtn.href = OFFICIAL_PORTALS.analitica.url;
     portalLabel.textContent = OFFICIAL_PORTALS.analitica.label;
@@ -864,11 +939,21 @@ function renderTrackInsights(major, selectedTrack) {
         <div class="ti-subhead">🎯 3 subtes prioritas (saran belajar)</div>
         <div class="ti-pills subtest">${u.subtestFocus.map(s => `<span>${escapeHtml(s)}</span>`).join("")}</div>
       </div>
-      <p class="ti-disclaimer">*Data kuota &amp; peminat bersumber dari SNPMB 2026 (dirangkum Analitica). SNPMB &amp; UNDIP tidak merilis passing grade atau nilai minimal subtes resmi.</p>
+      ${tuition ? renderUktGrid(tuition.ukt, `UKT / semester TA 2026/2027 (Gol 1–${tuition.ukt.length})`) : ""}
+      ${tuition?.psdku ? renderPsdkuTuition(tuition.psdku, false) : ""}
+      <p class="ti-disclaimer">*Data kuota/peminat bersumber dari SNPMB 2026 (Analitica). Nominal UKT (Rp/semester) bersumber dari dokumen resmi biaya pendidikan UNDIP TA 2026/2027.</p>
     `;
     portalBtn.href = OFFICIAL_PORTALS.analitica.url;
     portalLabel.textContent = OFFICIAL_PORTALS.analitica.label;
   } else if (activeTrack === "UM UNDIP") {
+    const ipiHtml = tuition?.ipi
+      ? `
+        <div class="ti-stats-grid cols-2">
+          <div class="ti-stat"><small>IPI Gol 1 (1× masa studi)</small><b>${escapeHtml(formatRp(tuition.ipi[0]))}</b></div>
+          <div class="ti-stat"><small>IPI Gol 2 (1× masa studi)</small><b>${escapeHtml(formatRp(tuition.ipi[1]))}</b></div>
+        </div>
+      `
+      : `<p class="ti-note">Nominal IPI D4 Sekolah Vokasi tidak tercantum pada dokumen UM Reguler Program Sarjana; pantau pengumuman resmi PMB UNDIP untuk ketentuan terbaru.</p>`;
     content.innerHTML = `
       <div class="ti-metric-row">
         <div>
@@ -877,12 +962,39 @@ function renderTrackInsights(major, selectedTrack) {
         </div>
         <span class="ti-tier tier-mid">${info.um.isVokasi ? "D4 Vokasi" : "S1 Sarjana"}</span>
       </div>
+      ${ipiHtml}
+      ${tuition ? renderUktGrid(tuition.ukt, `UKT UM Reguler / semester (Gol 1–${tuition.ukt.length})`) : ""}
+      ${tuition?.psdku ? renderPsdkuTuition(tuition.psdku, true) : ""}
       <p class="ti-note">${escapeHtml(info.um.note)}</p>
-      <p class="ti-disclaimer">*Kuota &amp; keketatan jalur UM dirilis terpisah oleh PMB UNDIP (tidak menggunakan data SNPMB/SNBT).</p>
+      <p class="ti-disclaimer">*Nominal UKT &amp; IPI bersumber dari dokumen resmi biaya pendidikan UNDIP TA 2026/2027. Kuota &amp; keketatan jalur UM dirilis terpisah oleh PMB UNDIP.</p>
     `;
     portalBtn.href = OFFICIAL_PORTALS.pmb.url;
     portalLabel.textContent = OFFICIAL_PORTALS.pmb.label;
   } else {
+    let iupCostHtml = "";
+    if (tuition?.iup) {
+      if (tuition.iup.domestic && tuition.iup.international) {
+        iupCostHtml = `
+          <div class="ti-subhead">Mahasiswa Dalam Negeri</div>
+          <div class="ti-stats-grid cols-2">
+            <div class="ti-stat"><small>UKT / semester</small><b>${escapeHtml(formatRp(tuition.iup.domestic.ukt))}</b></div>
+            <div class="ti-stat"><small>IPI (1× masa studi)</small><b>${escapeHtml(formatRp(tuition.iup.domestic.ipi))}</b></div>
+          </div>
+          <div class="ti-subhead">Mahasiswa Luar Negeri</div>
+          <div class="ti-stats-grid cols-2">
+            <div class="ti-stat"><small>UKT / semester</small><b>${escapeHtml(formatRp(tuition.iup.international.ukt))}</b></div>
+            <div class="ti-stat"><small>IPI (1× masa studi)</small><b>${escapeHtml(formatRp(tuition.iup.international.ipi))}</b></div>
+          </div>
+        `;
+      } else {
+        iupCostHtml = `
+          <div class="ti-stats-grid cols-2">
+            <div class="ti-stat"><small>UKT IUP / semester</small><b>${escapeHtml(formatRp(tuition.iup.ukt))}</b></div>
+            <div class="ti-stat"><small>IPI IUP (1× masa studi)</small><b>${escapeHtml(formatRp(tuition.iup.ipi))}</b></div>
+          </div>
+        `;
+      }
+    }
     content.innerHTML = `
       <div class="ti-metric-row">
         <div>
@@ -891,7 +1003,9 @@ function renderTrackInsights(major, selectedTrack) {
         </div>
         <span class="ti-tier ${info.iup.available ? "tier-mid" : "tier-mod"}">${info.iup.available ? "🌏 Ada IUP" : "Reguler"}</span>
       </div>
+      ${iupCostHtml}
       <p class="ti-note">${escapeHtml(info.iup.note)}</p>
+      ${info.iup.available ? `<p class="ti-disclaimer">*Nominal UKT &amp; IPI IUP bersumber dari dokumen resmi Biaya Pendidikan IUP UNDIP TA 2026/2027.</p>` : ""}
     `;
     portalBtn.href = OFFICIAL_PORTALS.iup.url;
     portalLabel.textContent = OFFICIAL_PORTALS.iup.label;
