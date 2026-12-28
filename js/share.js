@@ -1,5 +1,20 @@
 import { buildShareUrl } from "./engine.js";
 
+const imageCache = new Map();
+
+function loadImage(src) {
+  if (imageCache.has(src)) return imageCache.get(src);
+  const promise = new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  imageCache.set(src, promise);
+  return promise;
+}
+
 function rounded(ctx, x, y, w, h, r) {
   ctx.beginPath();
   if (ctx.roundRect) {
@@ -15,7 +30,7 @@ function rounded(ctx, x, y, w, h, r) {
 }
 
 function wrap(ctx, text, width) {
-  const words = String(text).split(" ");
+  const words = String(text).split(/\s+/).filter(Boolean);
   const out = [];
   let line = "";
   for (const word of words) {
@@ -31,154 +46,308 @@ function wrap(ctx, text, width) {
   return out;
 }
 
-export function drawShareCard(result, nickname, track) {
+function drawStars(ctx) {
+  const pts = [
+    [112, 92, 2.2], [238, 168, 1.5], [412, 84, 2.0], [648, 128, 1.8],
+    [820, 96, 2.5], [964, 184, 1.6], [164, 290, 1.8], [912, 336, 2.1],
+    [540, 212, 1.4], [730, 272, 1.8], [310, 380, 1.5]
+  ];
+  pts.forEach(([px, py, r]) => {
+    ctx.fillStyle = r > 2 ? "rgba(253,233,168,0.85)" : "rgba(255,255,255,0.65)";
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+export function drawShareCard(result, nickname, track, assets = {}) {
   const c = document.createElement("canvas");
   c.width = 1080;
   c.height = 1920;
   const x = c.getContext("2d");
 
-  // Background gradient
-  const g = x.createLinearGradient(0, 0, 1080, 1920);
-  g.addColorStop(0, "#021630");
-  g.addColorStop(0.55, "#002B5B");
-  g.addColorStop(1, "#1A5F7A");
+  // Sunset-to-navy sky backdrop matching app theme
+  const g = x.createLinearGradient(0, 0, 0, 1920);
+  g.addColorStop(0, "#031a38");
+  g.addColorStop(0.45, "#073454");
+  g.addColorStop(0.78, "#13526d");
+  g.addColorStop(1, "#04223d");
   x.fillStyle = g;
   x.fillRect(0, 0, 1080, 1920);
 
-  // Decorative circles
-  x.fillStyle = "#D4AF37";
-  x.beginPath();
-  x.arc(955, 165, 118, 0, Math.PI * 2);
-  x.fill();
-  x.fillStyle = "rgba(255,255,255,.06)";
-  x.beginPath();
-  x.arc(90, 1780, 300, 0, Math.PI * 2);
-  x.fill();
+  // Warm ambient sun halo at top-right
+  const halo = x.createRadialGradient(930, 190, 20, 930, 190, 340);
+  halo.addColorStop(0, "rgba(255,233,166,0.34)");
+  halo.addColorStop(0.5, "rgba(212,175,55,0.12)");
+  halo.addColorStop(1, "rgba(212,175,55,0)");
+  x.fillStyle = halo;
+  x.fillRect(590, 0, 490, 560);
 
-  // Header
-  x.fillStyle = "#fff";
-  x.font = "800 32px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText("UNDIP  /  MAJOR QUEST", 78, 108);
+  // Subtle decorative stars
+  drawStars(x);
+
+  // Top brand header
+  const logoImg = assets.logo || null;
+  let brandTextX = 72;
+  if (logoImg) {
+    x.drawImage(logoImg, 72, 74, 64, 64);
+    brandTextX = 152;
+  }
+  x.fillStyle = "#ffffff";
+  x.font = "800 30px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText("UNDIP MAJOR QUEST", brandTextX, 104);
   x.fillStyle = "#fde68a";
-  x.font = "700 26px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText(`HASIL QUEST · ${String(track).toUpperCase()}`, 78, 162);
+  x.font = "700 22px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText("TES MINAT & REKOMENDASI PRODI", brandTextX, 134);
 
-  // Greeting & score
-  x.fillStyle = "#fff";
-  x.font = "700 46px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText(`Hai, ${nickname}!`, 78, 290);
-  x.fillStyle = "#D4AF37";
-  x.font = "900 138px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText(`${result.matchPercent}%`, 72, 462);
-  x.fillStyle = "#e2e8f0";
-  x.font = "800 25px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText("TINGKAT KECOCOKAN", 82, 510);
-
-  // Main parchment card
-  x.fillStyle = "#fbf3dc";
-  rounded(x, 56, 565, 968, 1110, 38);
+  // Track pill at top-right
+  const trackText = String(track || "SNBP").toUpperCase();
+  x.font = "800 21px 'Plus Jakarta Sans',system-ui,sans-serif";
+  const pillW = Math.max(120, x.measureText(trackText).width + 44);
+  const pillX = 1008 - pillW;
+  x.fillStyle = "rgba(212,175,55,0.18)";
+  rounded(x, pillX, 82, pillW, 48, 24);
   x.fill();
   x.strokeStyle = "#D4AF37";
-  x.lineWidth = 5;
-  rounded(x, 70, 579, 940, 1082, 30);
+  x.lineWidth = 2;
+  rounded(x, pillX, 82, pillW, 48, 24);
+  x.stroke();
+  x.fillStyle = "#fde68a";
+  x.textAlign = "center";
+  x.fillText(trackText, pillX + pillW / 2, 114);
+  x.textAlign = "left";
+
+  // Greeting & score header row
+  x.fillStyle = "#cbd5e1";
+  x.font = "600 30px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText(`Hasil quest untuk`, 72, 248);
+  x.fillStyle = "#ffffff";
+  x.font = "800 44px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText(String(nickname || "Diponegoro Muda"), 72, 304, 620);
+
+  // Match score ring on top-right
+  const ringCx = 918;
+  const ringCy = 278;
+  const ringR = 82;
+  x.strokeStyle = "rgba(255,255,255,0.16)";
+  x.lineWidth = 14;
+  x.beginPath();
+  x.arc(ringCx, ringCy, ringR, 0, Math.PI * 2);
   x.stroke();
 
-  let y = 656;
-  x.fillStyle = "#1A5F7A";
-  x.font = "800 26px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText(result.top.faculty.toUpperCase(), 108, y);
+  const pct = Math.max(0, Math.min(100, Number(result.matchPercent) || 0));
+  x.strokeStyle = "#D4AF37";
+  x.lineWidth = 14;
+  x.lineCap = "round";
+  x.beginPath();
+  x.arc(ringCx, ringCy, ringR, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * pct) / 100);
+  x.stroke();
+  x.lineCap = "butt";
 
-  y += 78;
-  x.fillStyle = "#002B5B";
-  const tentativeFont = result.top.name.length > 36 ? 48 : result.top.name.length > 26 ? 54 : 62;
-  const lineHeight = tentativeFont + 10;
-  x.font = `900 ${tentativeFont}px 'Plus Jakarta Sans',system-ui,sans-serif`;
-  const nameLines = wrap(x, result.top.name, 864).slice(0, 3);
-  nameLines.forEach((line, i) => x.fillText(line, 108, y + i * lineHeight));
-  y += (nameLines.length - 1) * lineHeight + 54;
+  x.fillStyle = "#fde68a";
+  x.font = "900 54px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.textAlign = "center";
+  x.fillText(`${pct}%`, ringCx, ringCy + 12);
+  x.fillStyle = "#e2e8f0";
+  x.font = "700 16px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText("COCOK", ringCx, ringCy + 42);
+  x.textAlign = "left";
 
-  // Persona title badge
-  x.fillStyle = "#002B5B";
-  const personaText = `✦ ${result.top.personaTitle}`;
-  x.font = "800 28px 'Plus Jakarta Sans',system-ui,sans-serif";
-  const badgeW = Math.min(864, x.measureText(personaText).width + 44);
-  rounded(x, 108, y - 36, badgeW, 54, 27);
+  // Main parchment card
+  x.save();
+  x.shadowColor = "rgba(0,12,30,0.45)";
+  x.shadowBlur = 40;
+  x.shadowOffsetY = 18;
+  x.fillStyle = "#fcf6e5";
+  rounded(x, 60, 412, 960, 1080, 34);
   x.fill();
-  x.fillStyle = "#D4AF37";
-  x.fillText(personaText, 130, y + 1, Math.max(200, badgeW - 44));
-  y += 62;
+  x.restore();
 
-  // Reason
-  x.fillStyle = "#3b3220";
-  x.font = "500 25px 'Plus Jakarta Sans',system-ui,sans-serif";
-  wrap(x, result.top.reasonTemplate, 864).slice(0, 4).forEach(line => {
-    x.fillText(line, 108, y);
-    y += 38;
+  x.strokeStyle = "rgba(212,175,55,0.75)";
+  x.lineWidth = 3;
+  rounded(x, 74, 426, 932, 1052, 26);
+  x.stroke();
+
+  let y = 502;
+  // Faculty eyebrow
+  x.fillStyle = "#1A5F7A";
+  x.font = "800 22px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText(String(result.top.faculty || "").toUpperCase(), 112, y, 856);
+
+  // Major name
+  y += 72;
+  x.fillStyle = "#002B5B";
+  const nameLen = result.top.name.length;
+  const nameSize = nameLen > 36 ? 48 : nameLen > 24 ? 56 : 64;
+  const lineH = nameSize + 10;
+  x.font = `900 ${nameSize}px 'Plus Jakarta Sans',system-ui,sans-serif`;
+  const nameLines = wrap(x, result.top.name, 856).slice(0, 2);
+  nameLines.forEach((line, i) => x.fillText(line, 112, y + i * lineH));
+  y += (nameLines.length - 1) * lineH + 54;
+
+  // Persona badge + campus badge
+  const personaText = result.top.personaTitle;
+  x.font = "800 24px 'Plus Jakarta Sans',system-ui,sans-serif";
+  const pBadgeW = Math.min(580, x.measureText(personaText).width + 44);
+  x.fillStyle = "#002B5B";
+  rounded(x, 112, y - 34, pBadgeW, 50, 25);
+  x.fill();
+  x.fillStyle = "#fde68a";
+  x.fillText(personaText, 134, y - 1, Math.max(180, pBadgeW - 44));
+
+  const campusText = `Kampus ${result.top.campus}`;
+  const cBadgeX = 112 + pBadgeW + 14;
+  if (cBadgeX + 180 < 968) {
+    x.font = "700 21px 'Plus Jakarta Sans',system-ui,sans-serif";
+    const cBadgeW = Math.min(968 - cBadgeX, x.measureText(campusText).width + 36);
+    x.fillStyle = "#efe4c2";
+    rounded(x, cBadgeX, y - 34, cBadgeW, 50, 25);
+    x.fill();
+    x.fillStyle = "#002B5B";
+    x.fillText(campusText, cBadgeX + 18, y - 2, Math.max(100, cBadgeW - 36));
+  }
+  y += 60;
+
+  // Reason snippet
+  x.fillStyle = "#3f3624";
+  x.font = "500 24px 'Plus Jakarta Sans',system-ui,sans-serif";
+  const reasonText = result.dynamicReason || result.top.reasonTemplate;
+  wrap(x, reasonText, 856).slice(0, 3).forEach(line => {
+    x.fillText(line, 112, y);
+    y += 37;
   });
 
-  // Top Traits bars
-  y += 26;
+  // Soft divider
+  y += 22;
+  x.strokeStyle = "#dfd0a0";
+  x.lineWidth = 2;
+  x.beginPath();
+  x.moveTo(112, y);
+  x.lineTo(968, y);
+  x.stroke();
+  y += 44;
+
+  // Top 3 Traits
   x.fillStyle = "#002B5B";
-  x.font = "800 25px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText("PROFIL MINAT TERATAS", 108, y);
-  y += 34;
+  x.font = "800 22px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText("PROFIL MINAT TERATAS", 112, y);
+  y += 42;
 
   const traitsToDraw = (result.traitProfile || []).slice(0, 3);
   for (const tr of traitsToDraw) {
-    x.fillStyle = "#475569";
-    x.font = "700 23px 'Plus Jakarta Sans',system-ui,sans-serif";
-    x.fillText(`${tr.label}`, 108, y, 360);
-    x.fillStyle = "#e2d5b0";
-    rounded(x, 496, y - 19, 434, 22, 11);
+    x.fillStyle = "#1e293b";
+    x.font = "700 22px 'Plus Jakarta Sans',system-ui,sans-serif";
+    x.fillText(tr.label, 112, y, 360);
+
+    x.fillStyle = "#e6d9b5";
+    rounded(x, 488, y - 18, 396, 22, 11);
     x.fill();
     x.fillStyle = tr.color || "#1A5F7A";
-    rounded(x, 496, y - 19, Math.max(24, (tr.percent / 100) * 434), 22, 11);
+    rounded(x, 488, y - 18, Math.max(24, (tr.percent / 100) * 396), 22, 11);
     x.fill();
-    y += 42;
+
+    x.fillStyle = "#002B5B";
+    x.font = "800 21px 'Plus Jakarta Sans',system-ui,sans-serif";
+    x.textAlign = "right";
+    x.fillText(`${tr.percent}%`, 968, y);
+    x.textAlign = "left";
+    y += 50;
   }
 
-  // Courses & Careers
-  y = Math.min(y + 24, 1460);
-  x.fillStyle = "#002B5B";
-  x.font = "800 25px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText("MATA KULIAH KHAS", 108, y);
-  y += 36;
-  x.fillStyle = "#334155";
-  x.font = "600 23px 'Plus Jakarta Sans',system-ui,sans-serif";
-  wrap(x, result.top.keyCourses.join("  •  "), 864).slice(0, 2).forEach(line => {
-    x.fillText(line, 108, y);
-    y += 34;
+  // Soft divider
+  y += 14;
+  x.strokeStyle = "#dfd0a0";
+  x.lineWidth = 2;
+  x.beginPath();
+  x.moveTo(112, y);
+  x.lineTo(968, y);
+  x.stroke();
+  y += 44;
+
+  // Courses & Careers side by side
+  const colW = 408;
+  x.fillStyle = "#1A5F7A";
+  x.font = "800 20px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText("MATA KULIAH KHAS", 112, y);
+  x.fillText("PROSPEK KARIER", 552, y);
+  y += 38;
+
+  x.fillStyle = "#2a2418";
+  x.font = "600 22px 'Plus Jakarta Sans',system-ui,sans-serif";
+  wrap(x, result.top.keyCourses.slice(0, 4).join("  •  "), colW).slice(0, 3).forEach((line, i) => {
+    x.fillText(line, 112, y + i * 34);
+  });
+  wrap(x, result.top.careerPaths.slice(0, 4).join("  •  "), colW).slice(0, 3).forEach((line, i) => {
+    x.fillText(line, 552, y + i * 34);
   });
 
-  y = Math.min(y + 24, 1570);
-  x.fillStyle = "#002B5B";
-  x.font = "800 25px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText("PROSPEK KARIER", 108, y);
-  y += 36;
-  x.fillStyle = "#334155";
-  x.font = "600 23px 'Plus Jakarta Sans',system-ui,sans-serif";
-  wrap(x, result.top.careerPaths.join("  •  "), 864).slice(0, 2).forEach(line => {
-    x.fillText(line, 108, y);
-    y += 34;
-  });
+  // Bottom QR Callout Footer Band
+  const bandY = 1546;
+  x.fillStyle = "rgba(3,24,48,0.68)";
+  rounded(x, 60, bandY, 960, 290, 32);
+  x.fill();
+  x.strokeStyle = "rgba(212,175,55,0.45)";
+  x.lineWidth = 2.5;
+  rounded(x, 60, bandY, 960, 290, 32);
+  x.stroke();
 
-  // Footer
+  // White QR tile
+  const qrSize = 218;
+  const qrX = 96;
+  const qrY = bandY + (290 - qrSize) / 2;
+  x.fillStyle = "#ffffff";
+  rounded(x, qrX, qrY, qrSize, qrSize, 22);
+  x.fill();
+
+  const qrImg = assets.qr || null;
+  if (qrImg) {
+    x.drawImage(qrImg, qrX + 12, qrY + 12, qrSize - 24, qrSize - 24);
+  } else {
+    x.fillStyle = "#002B5B";
+    x.font = "800 20px 'Plus Jakarta Sans',system-ui,sans-serif";
+    x.textAlign = "center";
+    x.fillText("QR", qrX + qrSize / 2, qrY + qrSize / 2 + 7);
+    x.textAlign = "left";
+  }
+
+  // CTA text beside QR
+  const textX = 352;
   x.fillStyle = "#D4AF37";
-  x.font = "800 28px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText("LEVEL UP, DIPONEGORO MUDA!", 78, 1756);
-  x.fillStyle = "#e2e8f0";
-  x.font = "600 24px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText(window.location.host || "undip-major-quest", 78, 1812);
+  x.font = "800 22px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText("SCAN UNTUK COBA JUGA", textX, bandY + 90);
+
+  x.fillStyle = "#ffffff";
+  x.font = "800 36px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText("Temukan jurusan UNDIP-mu!", textX, bandY + 144, 628);
+
+  x.fillStyle = "#cbd5e1";
+  x.font = "500 23px 'Plus Jakarta Sans',system-ui,sans-serif";
+  x.fillText("18+ skenario adaptif untuk 65 prodi S1 & D4.", textX, bandY + 188, 628);
+
+  x.fillStyle = "#fde68a";
+  x.font = "700 24px 'Plus Jakarta Sans',system-ui,sans-serif";
+  const host = window.location.host || "undip-major-quest.vercel.app";
+  x.fillText(host, textX, bandY + 236, 628);
 
   return c;
+}
+
+async function loadShareAssets() {
+  const [qr, logo] = await Promise.all([
+    loadImage("qr-code.png"),
+    loadImage("logo-undip.png")
+  ]);
+  return { qr, logo };
 }
 
 export async function saveShareCard(result, nickname, track) {
   try {
     await document.fonts.ready;
   } catch (_) {}
-  const c = drawShareCard(result, nickname, track);
+  const assets = await loadShareAssets();
+  const c = drawShareCard(result, nickname, track, assets);
   c.toBlob(blob => {
+    if (!blob) return;
     const u = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.download = `undip-major-quest-${result.top.id}.png`;
@@ -194,12 +363,13 @@ export async function shareResult(result, nickname, track) {
   try {
     await document.fonts.ready;
   } catch (_) {}
+  const assets = await loadShareAssets();
   const url = buildShareUrl(result, nickname, track);
   const text = `Aku dapet ${result.matchPercent}% cocok dengan ${result.top.name} (${result.top.personaTitle}) di UNDIP Major Quest! Kamu dapet jurusan apa? Cobain juga!`;
 
   if (navigator.share) {
     try {
-      const blob = await new Promise(r => drawShareCard(result, nickname, track).toBlob(r, "image/png"));
+      const blob = await new Promise(r => drawShareCard(result, nickname, track, assets).toBlob(r, "image/png"));
       const file = new File([blob], `undip-major-quest-${result.top.id}.png`, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ title: "Hasil UNDIP Major Quest", text: `${text} ${url}`, files: [file] });

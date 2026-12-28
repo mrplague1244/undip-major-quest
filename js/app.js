@@ -612,6 +612,8 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
     </div>
   `).join("");
   $("cleanFooter").textContent = `Coba juga di ${window.location.host || "undip-major-quest"}`;
+  const shareHost = $("shareHost");
+  if (shareHost) shareHost.textContent = window.location.host || "undip-major-quest";
 
   const whyTab = $("whyTabBtn");
   const reasonHead = $("reasonHeading");
