@@ -15,8 +15,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,800;1,9..144,900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261228e">
-  <script type="module" src="js/app.js?v=20261228e"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261228f">
+  <script type="module" src="js/app.js?v=20261228f"></script>
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -225,6 +225,18 @@
 
       <div class="tab-body" data-panel="share" role="tabpanel" hidden>
         <h3>Pamerin hasilmu</h3>
+        <p class="muted-small">Unduh kartu story lengkap dengan QR code agar temanmu bisa langsung ikut mencoba.</p>
+        <div class="share-qr-box">
+          <div class="share-qr-frame">
+            <img src="qr-code.png" width="124" height="124" alt="QR Code menuju website UNDIP Major Quest">
+          </div>
+          <div class="share-qr-info">
+            <span class="share-qr-eyebrow">Scan untuk coba juga</span>
+            <strong>UNDIP Major Quest</strong>
+            <p>QR code ini otomatis terpasang di bagian bawah Kartu Hasil (PNG).</p>
+            <small id="shareHost">undip-major-quest</small>
+          </div>
+        </div>
         <div class="actions">
           <button id="saveBtn" class="primary" type="button">Simpan Kartu (PNG)</button>
           <button id="shareBtn" class="secondary" type="button">Bagikan / Salin Link</button>
