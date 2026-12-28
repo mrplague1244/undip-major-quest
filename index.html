@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#002B5B">
-  <meta name="description" content="Mainkan UNDIP Major Quest dan temukan jurusan S1 UNDIP yang paling cocok dengan profil minatmu.">
+  <meta name="theme-color" content="#07213D">
+  <meta name="description" content="Mainkan UNDIP Major Quest dan temukan jurusan S1 & D4 UNDIP yang paling cocok dengan profil minatmu.">
   <meta property="og:title" content="UNDIP Major Quest — Temukan Jurusanmu">
-  <meta property="og:description" content="Quiz interaktif berbasis profil minat untuk menemukan jurusan S1 UNDIP yang cocok denganmu.">
+  <meta property="og:description" content="Quiz interaktif berbasis profil minat untuk menemukan jurusan S1 & D4 Vokasi UNDIP yang cocok denganmu.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="/logo-undip.png">
   <meta name="twitter:card" content="summary_large_image">
   <title>UNDIP Major Quest</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23D4AF37' d='m2 23 30-14 30 14-30 14z'/%3E%3Cpath fill='%23002B5B' d='M13 30v15q19 16 38 0V30L32 39z'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23E6B83C' d='m2 23 30-14 30 14-30 14z'/%3E%3Cpath fill='%2307213D' d='M13 30v15q19 16 38 0V30L32 39z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,800;1,9..144,900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261224o">
-  <script type="module" src="js/app.js?v=20261224o"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;0,9..144,900;1,9..144,700;1,9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20261228a">
+  <script type="module" src="js/app.js?v=20261228a"></script>
 </head>
 <body>
   <div class="world" aria-hidden="true">
@@ -29,55 +29,94 @@
   <main class="app">
     <header class="topbar">
       <a class="brand" href="#home" id="brandHome" aria-label="UNDIP Major Quest">
-        <img src="logo-undip.png" width="42" height="42" alt="Logo Universitas Diponegoro">
-        <span>MAJOR<br>QUEST</span>
+        <img src="logo-undip.png" width="38" height="38" alt="Logo Universitas Diponegoro">
+        <span class="brand-text">
+          <strong>MAJOR QUEST</strong>
+          <small>Universitas Diponegoro</small>
+        </span>
       </a>
       <div class="topbar-right">
         <span id="boothBadge" class="booth-badge" hidden>BOOTH MODE</span>
         <button id="historyBtn" class="pill-btn" type="button" aria-label="Cek riwayat quest">
-          <span>🕘</span><span class="pill-btn-text">Riwayat</span><b id="historyCount" class="count-dot" hidden>0</b>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span class="pill-btn-text">Riwayat</span>
+          <b id="historyCount" class="count-dot" hidden>0</b>
         </button>
-        <button id="muteBtn" class="icon-btn" type="button" aria-label="Matikan suara">🔊</button>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="Matikan suara">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+        </button>
       </div>
     </header>
 
     <section id="home" class="screen active">
-      <div class="hero">
-        <svg class="compass" viewBox="0 0 120 120" aria-hidden="true">
-          <circle cx="60" cy="60" r="54" fill="#fbf3dc" stroke="#D4AF37" stroke-width="5"/>
-          <circle cx="60" cy="60" r="42" fill="none" stroke="#1A5F7A" stroke-width="1.5" stroke-dasharray="2 6"/>
-          <g class="needle">
-            <path d="M60 16l11 44H49z" fill="#002B5B"/>
-            <path d="M60 104l-11-44h22z" fill="#D4AF37"/>
-          </g>
-          <circle cx="60" cy="60" r="5" fill="#fbf3dc" stroke="#002B5B" stroke-width="2"/>
-        </svg>
-        <p class="eyebrow">QUEST KAMPUS DIMULAI, SIAP?</p>
-        <h1>Temukan<br><em>panggilanmu.</em></h1>
-        <p class="lede">
-          <span class="q-count">18</span> skenario psikometrik + <strong>pertanyaan adaptif</strong> berbasis <strong>11 dimensi minat</strong>. Dirancang seimbang untuk seluruh <strong>65 prodi S1 &amp; D4 Vokasi UNDIP</strong>.
-        </p>
-        <ul class="chips">
-          <li>🧭 <span class="q-count">18</span>+ skenario adaptif</li>
-          <li>🧠 11 dimensi minat</li>
-          <li>🎓 65 prodi (S1 &amp; D4)</li>
-        </ul>
-        <button id="introBtn" class="primary" type="button">Gas mulai <span>→</span></button>
-        <button id="catalogBtn" class="secondary catalog-unlock-btn" type="button" hidden>
-          <span id="catalogBtnText">🔒 Jelajahi 54 Prodi</span>
-        </button>
+      <div class="home-grid">
+        <div class="hero">
+          <p class="eyebrow">Quest Kampus UNDIP</p>
+          <h1>Temukan<br><em>panggilanmu.</em></h1>
+          <p class="lede">
+            <span class="q-count">18</span> skenario psikometrik + <strong>pertanyaan adaptif</strong> berbasis <strong>11 dimensi minat</strong>. Dirancang seimbang untuk seluruh <strong>65 prodi S1 &amp; D4 Vokasi UNDIP</strong>.
+          </p>
+          <div class="home-actions">
+            <button id="introBtn" class="primary" type="button">
+              Mulai Quest
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            </button>
+            <button id="catalogBtn" class="secondary catalog-unlock-btn" type="button" hidden>
+              <span id="catalogBtnText">Jelajahi 65 Prodi</span>
+            </button>
+          </div>
+          <div class="stat-strip" aria-label="Ringkasan fitur">
+            <div class="stat-item"><strong><span class="q-count">18</span>+</strong><span>Skenario adaptif</span></div>
+            <div class="stat-item"><strong>11</strong><span>Dimensi minat</span></div>
+            <div class="stat-item"><strong>65</strong><span>Prodi S1 &amp; D4</span></div>
+          </div>
+          <aside id="history" class="history"></aside>
+        </div>
+
+        <div class="pass-stage" aria-hidden="true">
+          <article class="pass-card sample-pass">
+            <div class="pass-top">
+              <span class="pass-top-brand">
+                <svg class="ico" style="width:14px;height:14px;color:var(--gold)" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+                CAMPUS PASS
+              </span>
+              <span class="pass-top-tag">#042 · S1</span>
+            </div>
+            <div class="pass-body">
+              <div class="pass-score-row">
+                <div class="ring-badge">
+                  <svg viewBox="0 0 72 72">
+                    <circle class="track" cx="36" cy="36" r="30"/>
+                    <circle class="fill" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="15"/>
+                  </svg>
+                  <strong>92%</strong>
+                </div>
+                <div>
+                  <div class="pass-role">Arketipe</div>
+                  <div class="pass-archetype">Arsitek Sistem</div>
+                </div>
+              </div>
+              <h3>S1 Statistika</h3>
+              <p>Mengubah data mentah menjadi pola dan keputusan presisi.</p>
+              <div class="pass-meta">
+                <span class="tag">FSM</span>
+                <span class="tag">Tembalang</span>
+                <span class="tag gold">SNPMB 2026</span>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
-      <aside id="history" class="history"></aside>
     </section>
 
     <section id="setup" class="screen" hidden>
-      <p class="eyebrow">PERSIAPAN</p>
-      <h1>Atur dulu <em>bekalmu.</em></h1>
+      <p class="eyebrow">Persiapan</p>
+      <h1>Atur preferensi quest</h1>
       <div class="panel">
-        <label class="field-label" for="nickname">🎒 Nama panggilan</label>
+        <label class="field-label" for="nickname">Nama panggilan</label>
         <input id="nickname" maxlength="24" placeholder="Misal: Diponegoro Muda" autocomplete="nickname">
 
-        <label class="field-label" for="track">🗺 Jalur perjuangan</label>
+        <label class="field-label" for="track">Jalur masuk utama</label>
         <select id="track">
           <option value="SNBP">SNBP</option>
           <option value="UTBK-SNBT">UTBK-SNBT</option>
@@ -85,159 +124,202 @@
           <option value="IUP">IUP (International Undergraduate Program)</option>
         </select>
 
-        <label class="field-label" for="scope">📍 Cakupan kampus</label>
+        <label class="field-label" for="scope">Cakupan kampus</label>
         <select id="scope">
           <option value="all">Semua Kampus (termasuk info PSDKU)</option>
           <option value="main">Kampus Utama (Tembalang &amp; Pleburan)</option>
         </select>
 
-        <label class="field-label" for="degree">🎓 Jenjang pilihan</label>
+        <label class="field-label" for="degree">Jenjang pilihan</label>
         <select id="degree">
           <option value="all">Semua Jenjang (S1 &amp; D4 Sekolah Vokasi)</option>
           <option value="S1">Hanya S1 (Sarjana)</option>
           <option value="D4">Hanya D4 (Sekolah Vokasi / Terapan)</option>
         </select>
 
-        <button id="startBtn" class="primary" type="button">Cuss berangkat <span>→</span></button>
+        <button id="startBtn" class="primary" type="button">
+          Berangkat
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
       </div>
-      <button id="setupBack" class="text-btn" type="button">← Kembali</button>
+      <button id="setupBack" class="text-btn" type="button">← Kembali ke beranda</button>
     </section>
 
     <section id="quiz" class="screen" hidden>
       <div class="progress-row">
         <span id="stageLabel">BAB 1</span>
-        <span id="progressLabel">1 / 12</span>
+        <span id="progressLabel">1 / 18</span>
       </div>
-      <div class="progress"><i id="progressBar"></i></div>
+      <div class="progress">
+        <i id="progressBar">
+          <span class="progress-pin" aria-hidden="true">
+            <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="10 14 11.5 9.5 16 8 14.5 12.5 10 14"/></svg>
+          </span>
+        </i>
+      </div>
       <div class="question-card">
-        <p id="clusterBadge" class="eyebrow"></p>
+        <p id="clusterBadge" class="q-tag"></p>
         <h2 id="questionText"></h2>
         <div id="options" class="options"></div>
       </div>
       <div class="quiz-footer">
-        <button id="backBtn" class="secondary" type="button">← Kembali</button>
-        <span class="kbd-hint">Tip: tekan A–D atau 1–4</span>
+        <button id="backBtn" class="secondary" type="button">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+          Kembali
+        </button>
+        <span class="kbd-hint">Pintasan: tekan <kbd>A</kbd>–<kbd>D</kbd> atau <kbd>1</kbd>–<kbd>4</kbd></span>
       </div>
     </section>
 
     <section id="gate" class="screen" hidden>
-      <div class="gate-mark">✦</div>
-      <p class="eyebrow">SEPARUH PERJALANAN</p>
-      <h1>Arahmu mulai<br><em id="gateName"></em></h1>
-      <p id="gateDesc">Sisa beberapa skenario lagi biar rekomendasi jurusanmu makin presisi. Gas lanjut?</p>
-      <button id="continueBtn" class="primary" type="button">Lanjut gas →</button>
+      <div class="gate-mark" aria-hidden="true">
+        <svg class="ico" style="width:42px;height:42px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="10 14 11.5 9.5 16 8 14.5 12.5 10 14"/></svg>
+      </div>
+      <p class="eyebrow">Separuh Perjalanan</p>
+      <h1>Arahmu mulai terlihat:<br><span id="gateName" class="gate-accent"></span></h1>
+      <p id="gateDesc">Sisa beberapa skenario lagi biar rekomendasi jurusanmu makin presisi.</p>
+      <button id="continueBtn" class="primary" type="button">
+        Lanjutkan Quest
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+      </button>
     </section>
 
     <section id="reveal" class="screen" hidden aria-live="polite">
-      <div class="reveal-orb" aria-hidden="true"><span>🧭</span></div>
-      <p class="eyebrow">MENGHITUNG KECOCOKAN</p>
-      <h1 id="revealTitle">Memindai <em>minatmu…</em></h1>
+      <div class="reveal-orb" aria-hidden="true">
+        <svg class="ico" style="width:42px;height:42px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="10 14 11.5 9.5 16 8 14.5 12.5 10 14"/></svg>
+      </div>
+      <p class="eyebrow">Menghitung Kecocokan</p>
+      <h1 id="revealTitle">Memindai minatmu…</h1>
       <p id="revealSub">Mencocokkan 11 dimensi minat dengan 65 prodi S1 &amp; D4 Vokasi UNDIP.</p>
       <div class="reveal-bar" aria-hidden="true"><i></i></div>
     </section>
 
     <section id="result" class="screen" hidden>
       <div class="result-eyebrow-row">
-        <p class="eyebrow" id="resultEyebrow">HASIL QUEST</p>
+        <p class="eyebrow" id="resultEyebrow">Hasil Quest</p>
         <button id="resultBackBtn" class="clear-btn result-back-btn" type="button" hidden>← Kembali ke Katalog</button>
       </div>
       <h1 id="resultGreeting"></h1>
 
       <article class="result-card">
-        <div class="clean-brand" aria-hidden="true">
-          <img src="logo-undip.png" width="28" height="28" alt="">
-          <span>UNDIP MAJOR QUEST</span>
+        <div class="pass-top">
+          <span class="pass-top-brand">
+            <img src="logo-undip.png" width="18" height="18" alt="">
+            <span>CAMPUS PASS</span>
+          </span>
+          <span class="pass-top-tag" id="passTopTag">UNDIP</span>
         </div>
-        <div class="match">
-          <strong id="matchPercent">92%</strong>
-          <div>
-            <span>TINGKAT KECOCOKAN</span>
-            <p id="personaBadge" class="persona-pill"></p>
+        <div class="pass-body">
+          <div class="match">
+            <div class="ring-badge match-ring">
+              <svg viewBox="0 0 72 72" aria-hidden="true">
+                <circle class="track" cx="36" cy="36" r="30"/>
+                <circle id="matchRing" class="fill" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="15"/>
+              </svg>
+              <strong id="matchPercent">92%</strong>
+            </div>
+            <div>
+              <span class="match-label">Tingkat Kecocokan</span>
+              <p id="personaBadge" class="persona-pill"></p>
+            </div>
           </div>
+          <p class="pass-fac" id="resultFaculty"></p>
+          <h2 id="resultMajor"></h2>
+          <p id="resultTagline"></p>
+          <div id="resultBadges" class="badge-row"></div>
+          <a id="majorWebsiteBtn" class="major-web-btn" href="https://www.undip.ac.id" target="_blank" rel="noopener noreferrer">
+            <span id="majorWebsiteLabel">Website Resmi Prodi</span>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+          </a>
+          <div id="cleanTraits" class="clean-traits" aria-hidden="true"></div>
+          <p id="cleanFooter" class="clean-footer" aria-hidden="true"></p>
         </div>
-        <p class="eyebrow" id="resultFaculty"></p>
-        <h2 id="resultMajor"></h2>
-        <p id="resultTagline"></p>
-        <div id="resultBadges" class="badge-row"></div>
-        <a id="majorWebsiteBtn" class="major-web-btn" href="https://www.undip.ac.id" target="_blank" rel="noopener noreferrer">
-          <span id="majorWebsiteLabel">🌐 Website Resmi Prodi</span>
-          <span aria-hidden="true">↗</span>
-        </a>
-        <div id="cleanTraits" class="clean-traits" aria-hidden="true"></div>
-        <p id="cleanFooter" class="clean-footer" aria-hidden="true"></p>
       </article>
 
-      <div class="tabs" role="tablist" aria-label="Detail hasil">
-        <button class="tab" role="tab" data-tab="why" id="whyTabBtn" aria-selected="true" type="button">🎯 Profil &amp; Alasan</button>
-        <button class="tab" role="tab" data-tab="pack" aria-selected="false" type="button">📚 Kuliah &amp; Karier</button>
-        <button class="tab" role="tab" data-tab="more" aria-selected="false" type="button">🚩 Opsi lain</button>
-        <button class="tab" role="tab" data-tab="share" aria-selected="false" type="button">📤 Bagikan</button>
-      </div>
+      <div class="res-panel">
+        <div class="tabs" role="tablist" aria-label="Detail hasil">
+          <button class="tab" role="tab" data-tab="why" id="whyTabBtn" aria-selected="true" type="button">Profil &amp; Alasan</button>
+          <button class="tab" role="tab" data-tab="pack" aria-selected="false" type="button">Kuliah &amp; Karier</button>
+          <button class="tab" role="tab" data-tab="more" aria-selected="false" type="button">Opsi Lain</button>
+          <button class="tab" role="tab" data-tab="share" aria-selected="false" type="button">Bagikan</button>
+        </div>
 
-      <div class="tab-body" data-panel="why" role="tabpanel">
-        <h3 id="reasonHeading">Kenapa kamu cocok banget</h3>
-        <p id="resultReason"></p>
-        <h4 id="traitHeading" class="subhead">Profil minat teratasmu</h4>
-        <div id="traitBars" class="trait-bars"></div>
-        <div id="personalMatchBox" class="personal-match-box" hidden></div>
-        <div id="iupNote" class="iup-note"></div>
-      </div>
+        <div class="tab-body" data-panel="why" role="tabpanel">
+          <h3 id="reasonHeading">Kenapa kamu cocok</h3>
+          <p id="resultReason"></p>
+          <hr class="divider">
+          <h4 id="traitHeading" class="subhead">Profil minat teratasmu</h4>
+          <div id="traitBars" class="trait-bars"></div>
+          <div id="personalMatchBox" class="personal-match-box" hidden></div>
+          <div id="iupNote" class="iup-note"></div>
+        </div>
 
-      <div class="tab-body" data-panel="pack" role="tabpanel" hidden>
-        <h3>Mata kuliah khas</h3>
-        <ul id="keyCourses" class="pill-list"></ul>
-        <h3 class="mt-sm">Prospek karier</h3>
-        <ul id="careerPaths" class="pill-list career"></ul>
-        <h3 class="mt-sm">Bekal petualanganmu</h3>
-        <ul id="starterPack"></ul>
-        <div class="checklist-box track-insights-box">
-          <div class="ti-head">
-            <h4 id="trackChecklistTitle">Checklist persiapan</h4>
-            <div id="trackSwitcher" class="ti-switcher" role="group" aria-label="Pilih jalur masuk"></div>
+        <div class="tab-body" data-panel="pack" role="tabpanel" hidden>
+          <h4 class="subhead first">Mata kuliah khas</h4>
+          <ul id="keyCourses" class="pill-list"></ul>
+          <hr class="divider">
+          <h4 class="subhead">Prospek karier</h4>
+          <ul id="careerPaths" class="pill-list career"></ul>
+          <hr class="divider">
+          <h4 class="subhead">Bekal awal</h4>
+          <ul id="starterPack"></ul>
+          <div class="checklist-box track-insights-box">
+            <div class="ti-head">
+              <h4 id="trackChecklistTitle">Checklist persiapan</h4>
+              <div id="trackSwitcher" class="ti-switcher" role="group" aria-label="Pilih jalur masuk"></div>
+            </div>
+            <div id="trackInsightsContent" class="ti-content"></div>
+            <ul id="trackChecklist"></ul>
+            <a id="trackPortalBtn" class="ti-portal-btn" href="https://analitica.id/tools/daya-tampung/kampus/universitas-diponegoro" target="_blank" rel="noopener noreferrer">
+              <span id="trackPortalLabel">Cek Daya Tampung &amp; Peminat UNDIP di Analitica</span>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
           </div>
-          <div id="trackInsightsContent" class="ti-content"></div>
-          <ul id="trackChecklist"></ul>
-          <a id="trackPortalBtn" class="ti-portal-btn" href="https://analitica.id/tools/daya-tampung/kampus/universitas-diponegoro" target="_blank" rel="noopener noreferrer">
-            <span id="trackPortalLabel">🔗 Cek Daya Tampung &amp; Peminat UNDIP di Analitica</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </div>
-
-      <div class="tab-body" data-panel="more" role="tabpanel" hidden>
-        <h3>Alternatif yang juga nyambung</h3>
-        <p class="muted-small">Klik untuk mengintip profil atau bandingkan langsung dengan hasil utamamu.</p>
-        <div id="runners" class="runners"></div>
-
-        <div class="dream-box">
-          <h3 class="mt-sm">🎯 Cek jurusan impianmu</h3>
-          <p class="muted-small">Sudah punya jurusan incaran? Cek seberapa cocok sama profil minatmu dan lihat perbandingannya.</p>
-          <label class="sr-only" for="dreamSelect">Pilih jurusan impian</label>
-          <select id="dreamSelect"></select>
-          <div id="dreamResult" class="dream-result" hidden></div>
         </div>
 
-        <div id="compareBox" class="compare-box" hidden></div>
-      </div>
+        <div class="tab-body" data-panel="more" role="tabpanel" hidden>
+          <h3>Alternatif terdekat</h3>
+          <p class="muted-small">Klik untuk mengintip profil atau bandingkan langsung dengan hasil utamamu.</p>
+          <div id="runners" class="runners"></div>
 
-      <div class="tab-body" data-panel="share" role="tabpanel" hidden>
-        <h3>Pamerin hasilmu</h3>
-        <div class="actions">
-          <button id="saveBtn" class="primary" type="button">Simpan Kartu (PNG)</button>
-          <button id="shareBtn" class="secondary" type="button">Bagikan / Salin Link</button>
-          <button id="cleanBtn" class="secondary" type="button">Mode Bersih</button>
+          <hr class="divider">
+          <div class="dream-box">
+            <h4 class="subhead">Cek jurusan impianmu</h4>
+            <p class="muted-small">Sudah punya jurusan incaran? Cek kecocokannya dengan profil minatmu dan lihat perbandingannya.</p>
+            <label class="sr-only" for="dreamSelect">Pilih jurusan impian</label>
+            <select id="dreamSelect"></select>
+            <div id="dreamResult" class="dream-result" hidden></div>
+          </div>
+
+          <div id="compareBox" class="compare-box" hidden></div>
         </div>
-        <button id="restartBtn" class="text-btn" type="button">Main lagi</button>
+
+        <div class="tab-body" data-panel="share" role="tabpanel" hidden>
+          <h3>Bagikan hasilmu</h3>
+          <p class="muted-small">Simpan kartu vertikal untuk story, salin tautan hasil, atau aktifkan Mode Bersih untuk screenshot cepat.</p>
+          <div class="actions">
+            <button id="saveBtn" class="primary" type="button">
+              Simpan Kartu (PNG)
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button id="shareBtn" class="secondary" type="button">Bagikan / Salin Link</button>
+            <button id="cleanBtn" class="secondary" type="button">Mode Bersih</button>
+          </div>
+          <button id="restartBtn" class="text-btn" type="button">Main lagi dari awal</button>
+        </div>
       </div>
 
       <div id="boothBar" class="booth-bar" hidden>
-        <button id="nextVisitorBtn" class="primary" type="button">Peserta Berikutnya <span>→</span></button>
+        <button id="nextVisitorBtn" class="primary" type="button">
+          Peserta Berikutnya
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
       </div>
     </section>
 
     <section id="historyScreen" class="screen" hidden>
-      <p class="eyebrow">RIWAYAT QUEST</p>
-      <h1>Catatan <em>perjalananmu.</em></h1>
+      <p class="eyebrow">Riwayat Quest</p>
+      <h1>Catatan perjalananmu</h1>
       <p class="lede">Tersimpan otomatis di perangkat ini (maks. 10 hasil terakhir). Klik salah satu untuk membuka kartu hasil lengkapnya.</p>
       <div class="panel history-panel">
         <div class="history-toolbar">
@@ -247,20 +329,23 @@
         <div id="historyList" class="history-list"></div>
         <div id="historyEmpty" class="history-empty" hidden>
           <p>Belum ada riwayat quest di perangkat ini.</p>
-          <button id="historyStartBtn" class="primary" type="button">Mulai Quest <span>→</span></button>
+          <button id="historyStartBtn" class="primary" type="button">
+            Mulai Quest
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+          </button>
         </div>
       </div>
       <button id="historyBackBtn" class="text-btn" type="button">← Kembali</button>
     </section>
 
     <section id="catalogScreen" class="screen" hidden>
-      <p class="eyebrow">KATALOG TERBUKA</p>
-      <h1>Jelajahi <em>65 prodi.</em></h1>
+      <p class="eyebrow">Katalog Terbuka</p>
+      <h1>Jelajahi 65 prodi UNDIP</h1>
       <p class="lede">Disusun rapi per <strong>11 fakultas + Sekolah Vokasi (D4)</strong> lengkap dengan % kecocokan dari hasil terakhirmu. Klik kartu untuk melihat detail mata kuliah &amp; karier.</p>
 
       <div class="catalog-controls">
         <label class="sr-only" for="catalogSearch">Cari jurusan</label>
-        <input id="catalogSearch" class="catalog-search" type="search" placeholder="🔍 Cari jurusan, fakultas, atau karier…">
+        <input id="catalogSearch" class="catalog-search" type="search" placeholder="Cari jurusan, fakultas, atau karier…">
         <label class="sr-only" for="catalogSort">Urutkan jurusan</label>
         <select id="catalogSort" class="catalog-sort">
           <option value="match">Urut: Paling cocok</option>
@@ -277,7 +362,7 @@
 
       <div id="catalogGrid" class="catalog-groups"></div>
       <div id="catalogEmpty" class="catalog-empty" hidden>
-        <p>Nggak ada prodi yang cocok dengan pencarianmu.</p>
+        <p>Tidak ada prodi yang cocok dengan pencarianmu.</p>
         <button id="catalogResetFilter" class="secondary" type="button">Reset filter</button>
       </div>
 
