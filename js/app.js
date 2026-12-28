@@ -103,9 +103,6 @@ function getLatestUserVector() {
   return withVec ? withVec.userVector : null;
 }
 
-const ICON_VOL_ON = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>`;
-const ICON_VOL_OFF = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
-
 function updateCatalogButton() {
   const btn = $("catalogBtn");
   const txt = $("catalogBtnText");
@@ -119,8 +116,8 @@ function updateCatalogButton() {
   btn.classList.toggle("unlocked", unlocked);
   btn.classList.toggle("locked", !unlocked);
   txt.textContent = unlocked
-    ? `Jelajahi ${MAJORS.length} Prodi`
-    : `Katalog ${MAJORS.length} Prodi (Terkunci)`;
+    ? `Jelajahi ${MAJORS.length} Prodi →`
+    : `Jelajahi ${MAJORS.length} Prodi · Selesaikan 1 quest dulu`;
 }
 
 const FACULTY_ORDER = ["FH", "FEB", "FISIP", "FIB", "FPsi", "FT", "FSM", "FK", "FKM", "FPP", "FPIK", "SV"];
@@ -153,8 +150,8 @@ function renderCatalogFilters() {
   const facHtml = chips
     .map(c => `<button type="button" class="filter-chip" data-faculty="${escapeHtml(c.id)}" aria-pressed="${catalogFilter === c.id}">${escapeHtml(c.label)}</button>`)
     .join("");
-  const iupHtml = `<button type="button" class="filter-chip" data-iup="1" aria-pressed="${catalogIupOnly}">Hanya IUP</button>`;
-  const d4Html = `<button type="button" class="filter-chip" data-d4="1" aria-pressed="${catalogD4Only}">Hanya D4 Vokasi</button>`;
+  const iupHtml = `<button type="button" class="filter-chip" data-iup="1" aria-pressed="${catalogIupOnly}">🌏 Hanya IUP</button>`;
+  const d4Html = `<button type="button" class="filter-chip" data-d4="1" aria-pressed="${catalogD4Only}">🛠️ Hanya D4 Vokasi</button>`;
   $("catalogFilters").innerHTML = facHtml + d4Html + iupHtml;
 
   $("catalogFilters").querySelectorAll("[data-faculty]").forEach(btn => {
@@ -256,10 +253,10 @@ function renderCatalogGrid() {
       <div class="catalog-grid">
         ${g.items.map(({ major: m, matchPercent, facShort }) => {
           const pctClass = matchPercent >= 85 ? "major-pct high" : "major-pct";
-          const tags = [`<span>${escapeHtml(m.campus)}</span>`];
-          if (m.degree === "D4") tags.push(`<span class="tag-d4">D4 Terapan</span>`);
-          if (m.hasIUP) tags.push(`<span class="tag-iup">IUP</span>`);
-          if (m.psdku?.length) tags.push(`<span class="tag-psdku">PSDKU</span>`);
+          const tags = [`<span>📍 ${escapeHtml(m.campus)}</span>`];
+          if (m.degree === "D4") tags.push(`<span class="tag-d4">🛠️ D4 Terapan</span>`);
+          if (m.hasIUP) tags.push(`<span class="tag-iup">🌏 IUP</span>`);
+          if (m.psdku?.length) tags.push(`<span class="tag-psdku">🏛 PSDKU</span>`);
           return `
             <button type="button" class="major-card" data-id="${escapeHtml(m.id)}" data-pct="${matchPercent ?? ""}">
               <div class="major-card-top">
@@ -514,7 +511,7 @@ function selectOption(option) {
   if (next === "gate") {
     const top = engine.topTrait();
     AudioFX.gate();
-    $("gateName").textContent = top.short;
+    $("gateName").textContent = `${top.icon} ${top.short}`;
     $("gateDesc").textContent = `${top.desc} Sisa ${engine.baseQuestionCount - engine.state.index} skenario lagi biar hasilnya makin presisi!`;
     show("gate");
   } else if (next === "result") {
@@ -551,12 +548,12 @@ function renderQuizResult() {
     return;
   }
 
-  $("revealTitle").textContent = "Memindai minatmu…";
+  $("revealTitle").innerHTML = "Memindai <em>minatmu…</em>";
   $("revealSub").textContent = `Menganalisis korelasi 11 dimensi minatmu terhadap ${MAJORS.length} prodi UNDIP.`;
   show("reveal");
   clearTimeout(revealTimer);
   revealTimer = setTimeout(() => {
-    $("revealTitle").textContent = "Hampir ketemu!";
+    $("revealTitle").innerHTML = "Hampir <em>ketemu!</em>";
     $("revealSub").textContent = "Menyiapkan jurusan & persona yang paling cocok buatmu…";
     revealTimer = setTimeout(() => {
       displayResult(r, { celebrate: true });
@@ -579,32 +576,22 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
     }
   }
   $("resultGreeting").textContent = isPreview
-    ? "Pratinjau opsi alternatif"
+    ? `Mengintip opsi alternatif 👀`
     : resultOrigin === "catalog"
       ? r.top.name
-      : `Quest selesai, ${nickname}`;
+      : `Quest kelar, ${nickname}! 🎉`;
   $("matchPercent").textContent = `${r.matchPercent}%`;
-  const ring = $("matchRing");
-  if (ring) {
-    const circ = 188.5;
-    ring.style.strokeDashoffset = String(Math.max(0, circ * (1 - r.matchPercent / 100)));
-  }
-  const passTag = $("passTopTag");
-  if (passTag) {
-    const facShortTag = r.top.faculty.match(/\(([^)]+)\)/)?.[1] || "";
-    passTag.textContent = [r.top.degree || "S1", facShortTag].filter(Boolean).join(" · ");
-  }
-  $("personaBadge").textContent = r.top.personaTitle;
+  $("personaBadge").textContent = `✦ ${r.top.personaTitle}`;
   $("resultFaculty").textContent = r.top.faculty;
   $("resultMajor").textContent = r.top.name;
   $("resultTagline").textContent = r.top.tagline;
 
-  const badges = [`<span class="mini-badge">Kampus ${escapeHtml(r.top.campus)}</span>`];
-  if (r.top.degree === "D4") badges.push(`<span class="mini-badge d4">D4 Sekolah Vokasi</span>`);
-  if (r.top.hasIUP) badges.push(`<span class="mini-badge iup">Tersedia IUP</span>`);
+  const badges = [`<span class="mini-badge">📍 Kampus ${escapeHtml(r.top.campus)}</span>`];
+  if (r.top.degree === "D4") badges.push(`<span class="mini-badge d4">🛠️ D4 Sekolah Vokasi</span>`);
+  if (r.top.hasIUP) badges.push(`<span class="mini-badge iup">🌏 Tersedia IUP</span>`);
   if (scope === "all" && r.top.psdku?.length) {
     r.top.psdku.forEach(p => {
-      badges.push(`<span class="mini-badge psdku">${escapeHtml(p.label)}</span>`);
+      badges.push(`<span class="mini-badge psdku">🏛 ${escapeHtml(p.label)}</span>`);
     });
   }
   $("resultBadges").innerHTML = badges.join("");
@@ -633,7 +620,7 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
 
   $("cleanTraits").innerHTML = (isCatalogView ? majorBars : (r.traitProfile || [])).slice(0, 3).map(tr => `
     <div class="clean-trait">
-      <span>${escapeHtml(tr.short)}</span>
+      <span>${tr.icon} ${escapeHtml(tr.short)}</span>
       <div class="trait-track"><i style="width:${Math.max(12, tr.percent)}%;background:${tr.color}"></i></div>
     </div>
   `).join("");
@@ -652,7 +639,7 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
     $("traitBars").innerHTML = majorBars.map(tr => `
       <div class="trait-row">
         <div class="trait-meta">
-          <span>${escapeHtml(tr.label)}</span>
+          <span>${tr.icon} ${escapeHtml(tr.label)}</span>
           <b>${tr.percent}%</b>
         </div>
         <div class="trait-track">
@@ -680,12 +667,12 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
             : `Profil terakhirmu paling kuat di ${userLabels}. Jurusan ini lebih fokus ke ${majorLabels}, cocok kalau kamu ingin eksplorasi arah baru.`;
         pmBox.innerHTML = `
           <div class="pm-head">
-            <h4>Kecocokan dengan profilmu</h4>
+            <h4>🎯 Kecocokan dengan profilmu</h4>
             <span class="dream-score ${v.cls}">${r.matchPercent}% · ${v.text}</span>
           </div>
           <p>${escapeHtml(note)}</p>
           <div class="pm-traits">
-            ${(r.traitProfile || []).slice(0, 3).map(t => `<span>${escapeHtml(t.short)} ${t.percent}%</span>`).join("")}
+            ${(r.traitProfile || []).slice(0, 3).map(t => `<span>${t.icon} ${escapeHtml(t.short)} ${t.percent}%</span>`).join("")}
           </div>
         `;
         pmBox.hidden = false;
@@ -695,13 +682,13 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
     }
   } else {
     if (whyTab) whyTab.textContent = "Profil & Alasan";
-    if (reasonHead) reasonHead.textContent = "Kenapa kamu cocok";
+    if (reasonHead) reasonHead.textContent = "Kenapa kamu cocok banget";
     if (traitHead) traitHead.textContent = "Profil minat teratasmu";
     $("resultReason").textContent = r.dynamicReason || r.top.reasonTemplate;
     $("traitBars").innerHTML = (r.traitProfile || []).map(tr => `
       <div class="trait-row">
         <div class="trait-meta">
-          <span>${escapeHtml(tr.label)}</span>
+          <span>${tr.icon} ${escapeHtml(tr.label)}</span>
           <b>${tr.percent}%</b>
         </div>
         <div class="trait-track">
@@ -713,7 +700,7 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
   }
 
   if (r.isIupFiltered) {
-    $("iupNote").textContent = "Hasil sudah difilter khusus untuk prodi yang membuka kelas IUP (International Undergraduate Program).";
+    $("iupNote").textContent = "✦ Hasil sudah difilter khusus untuk prodi yang membuka kelas IUP (International Undergraduate Program).";
   } else if (r.top.hasIUP) {
     $("iupNote").textContent = `Jalur pilihan: ${track} · Info: jurusan ini juga membuka kelas IUP.`;
   } else {
@@ -740,7 +727,7 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
         <span>${escapeHtml(x.name)}<small>${escapeHtml(x.personaTitle)}</small></span>
         <b>${x.matchPercent}%</b>
       </button>
-      <button type="button" class="cmp-btn" data-compare="${escapeHtml(x.id)}">Bandingkan</button>
+      <button type="button" class="cmp-btn" data-compare="${escapeHtml(x.id)}">⚔️ Bandingkan</button>
     </div>
   `).join("");
 
@@ -839,7 +826,7 @@ function renderTrackInsights(major, selectedTrack) {
 
   const info = getMajorTrackInsights(major);
   const checklist = getTrackChecklist(activeTrack);
-  $("trackChecklistTitle").textContent = checklist.title;
+  $("trackChecklistTitle").textContent = `🗺 ${checklist.title}`;
   $("trackChecklist").innerHTML = checklist.tips.map(t => `<li>${escapeHtml(t)}</li>`).join("");
 
   const fmt = n => (n !== null && n !== undefined ? Number(n).toLocaleString("id-ID") : "—");
@@ -861,7 +848,7 @@ function renderTrackInsights(major, selectedTrack) {
         <div class="ti-stat"><small>Diterima</small><b>${fmt(s.accepted)}</b></div>
       </div>
       <div>
-        <div class="ti-subhead">Mapel pendukung rapor utama</div>
+        <div class="ti-subhead">📘 Mapel pendukung rapor utama</div>
         <div class="ti-pills">${s.mapelPendukung.map(m => `<span>${escapeHtml(m)}</span>`).join("")}</div>
       </div>
       <p class="ti-disclaimer">*Data kuota, peminat &amp; diterima bersumber dari SNPMB 2026 (dirangkum Analitica). SNPMB tidak merilis batas nilai rapor resmi.</p>
@@ -883,7 +870,7 @@ function renderTrackInsights(major, selectedTrack) {
         <div class="ti-stat"><small>Peminat Terakhir</small><b>${fmt(u.applicants)}</b></div>
       </div>
       <div>
-        <div class="ti-subhead">3 subtes prioritas (saran belajar)</div>
+        <div class="ti-subhead">🎯 3 subtes prioritas (saran belajar)</div>
         <div class="ti-pills subtest">${u.subtestFocus.map(s => `<span>${escapeHtml(s)}</span>`).join("")}</div>
       </div>
       <p class="ti-disclaimer">*Data kuota &amp; peminat bersumber dari SNPMB 2026 (dirangkum Analitica). SNPMB &amp; UNDIP tidak merilis passing grade atau nilai minimal subtes resmi.</p>
@@ -911,7 +898,7 @@ function renderTrackInsights(major, selectedTrack) {
           <div class="ti-metric-label">Status kelas internasional</div>
           <div class="ti-metric-val">${info.iup.available ? "Tersedia IUP" : "Belum tersedia IUP"}</div>
         </div>
-        <span class="ti-tier ${info.iup.available ? "tier-mid" : "tier-mod"}">${info.iup.available ? "Ada IUP" : "Reguler"}</span>
+        <span class="ti-tier ${info.iup.available ? "tier-mid" : "tier-mod"}">${info.iup.available ? "🌏 Ada IUP" : "Reguler"}</span>
       </div>
       <p class="ti-note">${escapeHtml(info.iup.note)}</p>
     `;
@@ -956,7 +943,7 @@ function renderDreamMatch(majorId) {
       <span class="dream-score ${v.cls}">${m.matchPercent}%</span>
     </div>
     <p class="dream-verdict"><b>${v.text}</b> — ${escapeHtml(m.major.tagline)}</p>
-    <button type="button" id="dreamCompareBtn" class="secondary dream-cmp-btn">Bandingkan dengan hasil utamaku</button>
+    <button type="button" id="dreamCompareBtn" class="secondary dream-cmp-btn">⚔️ Bandingkan dengan hasil utamaku</button>
   `;
   box.hidden = false;
   $("dreamCompareBtn").onclick = () => {
@@ -973,7 +960,7 @@ function renderComparison(otherId) {
   const box = $("compareBox");
   box.innerHTML = `
     <div class="cmp-head">
-      <h4>Perbandingan langsung</h4>
+      <h4>⚔️ Perbandingan langsung</h4>
       <button type="button" id="closeCompareBtn" class="clear-btn cmp-close">Tutup</button>
     </div>
     <div class="cmp-cols">
@@ -991,7 +978,7 @@ function renderComparison(otherId) {
     <div class="cmp-traits">
       ${cmp.traits.map(t => `
         <div class="cmp-trait">
-          <div class="cmp-trait-label"><span>${escapeHtml(t.short)}</span></div>
+          <div class="cmp-trait-label"><span>${t.icon} ${escapeHtml(t.short)}</span></div>
           <div class="cmp-bars">
             <div class="cmp-bar left"><i style="width:${t.pctA}%"></i></div>
             <div class="cmp-bar right"><i style="width:${t.pctB}%"></i></div>
@@ -1146,7 +1133,7 @@ function bindEvents() {
   };
   $("muteBtn").onclick = () => {
     const m = AudioFX.toggle();
-    $("muteBtn").innerHTML = m ? ICON_VOL_OFF : ICON_VOL_ON;
+    $("muteBtn").textContent = m ? "🔇" : "🔊";
     $("muteBtn").setAttribute("aria-label", m ? "Nyalakan suara" : "Matikan suara");
   };
   $("saveBtn").onclick = () => {
@@ -1195,7 +1182,7 @@ function init() {
   });
 
   if (AudioFX.muted) {
-    $("muteBtn").innerHTML = ICON_VOL_OFF;
+    $("muteBtn").textContent = "🔇";
     $("muteBtn").setAttribute("aria-label", "Nyalakan suara");
   }
 
