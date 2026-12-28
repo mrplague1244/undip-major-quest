@@ -25,6 +25,7 @@ let viewTrack = "SNBP";
 let degree = "all";
 let nickname = "Diponegoro Muda";
 let lastResult = null;
+let lastResultIsCatalog = false;
 let primaryResult = null;
 let toastTimer = null;
 let revealTimer = null;
@@ -593,6 +594,7 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
       : `Website Resmi ${r.top.name.replace(/^(S1|D4)\s+/, "")}`;
   }
   const isCatalogView = resultOrigin === "catalog" || isPreview;
+  lastResultIsCatalog = isCatalogView;
   const eyebrowEl = $("resultEyebrow");
   if (eyebrowEl) {
     eyebrowEl.textContent = isPreview
@@ -1126,12 +1128,12 @@ function bindEvents() {
   };
   $("saveBtn").onclick = () => {
     if (!lastResult) return;
-    saveShareCard(lastResult, nickname, track);
+    saveShareCard(lastResult, nickname, track, { isCatalogView: lastResultIsCatalog });
     showToast("Kartu hasil disimpan!");
   };
   $("shareBtn").onclick = async () => {
     if (!lastResult) return;
-    const status = await shareResult(lastResult, nickname, track);
+    const status = await shareResult(lastResult, nickname, track, { isCatalogView: lastResultIsCatalog });
     if (status === "copied") showToast("Link hasil disalin ke clipboard!");
   };
   $("cleanBtn").onclick = () => document.body.classList.add("clean-mode");

@@ -60,7 +60,8 @@ function drawStars(ctx) {
   });
 }
 
-export function drawShareCard(result, nickname, track, assets = {}) {
+export function drawShareCard(result, nickname, track, assets = {}, options = {}) {
+  const isCatalog = Boolean(options.isCatalogView || result.isCatalogView);
   const c = document.createElement("canvas");
   c.width = 1080;
   c.height = 1920;
@@ -211,7 +212,9 @@ export function drawShareCard(result, nickname, track, assets = {}) {
   // Reason snippet
   x.fillStyle = "#3f3624";
   x.font = "500 24px 'Plus Jakarta Sans',system-ui,sans-serif";
-  const reasonText = result.dynamicReason || result.top.reasonTemplate;
+  const reasonText = isCatalog
+    ? result.top.reasonTemplate
+    : (result.dynamicReason || result.top.reasonTemplate);
   wrap(x, reasonText, 856).slice(0, 3).forEach(line => {
     x.fillText(line, 112, y);
     y += 37;
@@ -227,13 +230,16 @@ export function drawShareCard(result, nickname, track, assets = {}) {
   x.stroke();
   y += 44;
 
-  // Top 3 Traits
+  // Top 3 Traits (match major focus in catalog/preview view, user profile otherwise)
   x.fillStyle = "#002B5B";
   x.font = "800 22px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText("PROFIL MINAT TERATAS", 112, y);
+  x.fillText(isCatalog ? "FOKUS KEAHLIAN JURUSAN" : "PROFIL MINAT TERATAS", 112, y);
   y += 42;
 
-  const traitsToDraw = (result.traitProfile || []).slice(0, 3);
+  const sourceTraits = isCatalog && result.majorTraits?.length
+    ? result.majorTraits
+    : (result.traitProfile || []);
+  const traitsToDraw = sourceTraits.slice(0, 3);
   for (const tr of traitsToDraw) {
     x.fillStyle = "#1e293b";
     x.font = "700 22px 'Plus Jakarta Sans',system-ui,sans-serif";
@@ -340,12 +346,12 @@ async function loadShareAssets() {
   return { qr, logo };
 }
 
-export async function saveShareCard(result, nickname, track) {
+export async function saveShareCard(result, nickname, track, options = {}) {
   try {
     await document.fonts.ready;
   } catch (_) {}
   const assets = await loadShareAssets();
-  const c = drawShareCard(result, nickname, track, assets);
+  const c = drawShareCard(result, nickname, track, assets, options);
   c.toBlob(blob => {
     if (!blob) return;
     const u = URL.createObjectURL(blob);
@@ -359,7 +365,7 @@ export async function saveShareCard(result, nickname, track) {
   }, "image/png");
 }
 
-export async function shareResult(result, nickname, track) {
+export async function shareResult(result, nickname, track, options = {}) {
   try {
     await document.fonts.ready;
   } catch (_) {}
@@ -369,7 +375,7 @@ export async function shareResult(result, nickname, track) {
 
   if (navigator.share) {
     try {
-      const blob = await new Promise(r => drawShareCard(result, nickname, track, assets).toBlob(r, "image/png"));
+      const blob = await new Promise(r => drawShareCard(result, nickname, track, assets, options).toBlob(r, "image/png"));
       const file = new File([blob], `undip-major-quest-${result.top.id}.png`, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({ title: "Hasil UNDIP Major Quest", text: `${text} ${url}`, files: [file] });
