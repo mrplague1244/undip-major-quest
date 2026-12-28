@@ -32,7 +32,6 @@ let prevScreen = "home";
 let resultOrigin = "quiz";
 let catalogFilter = "ALL";
 let catalogIupOnly = false;
-let catalogD4Only = false;
 let catalogQuery = "";
 let catalogSort = "match";
 let catalogSearchTimer = null;
@@ -151,8 +150,7 @@ function renderCatalogFilters() {
     .map(c => `<button type="button" class="filter-chip" data-faculty="${escapeHtml(c.id)}" aria-pressed="${catalogFilter === c.id}">${escapeHtml(c.label)}</button>`)
     .join("");
   const iupHtml = `<button type="button" class="filter-chip" data-iup="1" aria-pressed="${catalogIupOnly}">🌏 Hanya IUP</button>`;
-  const d4Html = `<button type="button" class="filter-chip" data-d4="1" aria-pressed="${catalogD4Only}">🛠️ Hanya D4 Vokasi</button>`;
-  $("catalogFilters").innerHTML = facHtml + d4Html + iupHtml;
+  $("catalogFilters").innerHTML = facHtml + iupHtml;
 
   $("catalogFilters").querySelectorAll("[data-faculty]").forEach(btn => {
     btn.onclick = () => {
@@ -162,15 +160,6 @@ function renderCatalogFilters() {
       renderCatalogGrid();
     };
   });
-  const d4Btn = $("catalogFilters").querySelector("[data-d4]");
-  if (d4Btn) {
-    d4Btn.onclick = () => {
-      AudioFX.click();
-      catalogD4Only = !catalogD4Only;
-      renderCatalogFilters();
-      renderCatalogGrid();
-    };
-  }
   const iupBtn = $("catalogFilters").querySelector("[data-iup]");
   if (iupBtn) {
     iupBtn.onclick = () => {
@@ -193,9 +182,6 @@ function renderCatalogGrid() {
 
   if (catalogFilter !== "ALL") {
     items = items.filter(it => it.facShort === catalogFilter);
-  }
-  if (catalogD4Only) {
-    items = items.filter(it => it.major.degree === "D4");
   }
   if (catalogIupOnly) {
     items = items.filter(it => it.major.hasIUP);
@@ -1101,7 +1087,6 @@ function bindEvents() {
     AudioFX.click();
     catalogFilter = "ALL";
     catalogIupOnly = false;
-    catalogD4Only = false;
     catalogQuery = "";
     $("catalogSearch").value = "";
     renderCatalogFilters();
