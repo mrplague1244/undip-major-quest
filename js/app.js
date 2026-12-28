@@ -366,6 +366,9 @@ function clearAllHistory() {
   showToast("Semua riwayat dihapus.");
 }
 
+const ICON_VOL_ON = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>`;
+const ICON_VOL_OFF = `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`;
+
 function renderHistory() {
   updateHistoryBadge();
   updateCatalogButton();
@@ -378,29 +381,27 @@ function renderHistory() {
     $("history").innerHTML = "";
     return;
   }
-  const preview = h.slice(0, 3);
+  const latest = h[0];
   $("history").innerHTML = `
-    <div class="history-head">
-      <strong>Quest terakhirmu</strong>
-      <button id="viewAllHistoryBtn" class="clear-btn" type="button">Lihat semua (${h.length}) →</button>
-    </div>
-    ${preview.map((v, i) => `
-      <button type="button" class="history-row" data-idx="${i}">
-        <span>${escapeHtml(v.major)} · <b>${v.percent}%</b></span>
-        <small>${escapeHtml(v.date)}</small>
+    <div class="history-card">
+      <div class="history-head">
+        <strong>Quest terakhir</strong>
+        <button id="viewAllHistoryBtn" class="clear-btn" type="button">Lihat semua (${h.length}) →</button>
+      </div>
+      <button type="button" class="history-row" data-idx="0">
+        <span>${escapeHtml(latest.major)} · <b>${latest.percent}%</b></span>
+        <small>${escapeHtml(latest.date)}</small>
       </button>
-    `).join("")}
+    </div>
   `;
   $("viewAllHistoryBtn").onclick = () => {
     AudioFX.click();
     openHistoryScreen("home");
   };
-  $("history").querySelectorAll(".history-row").forEach(btn => {
-    btn.onclick = () => {
-      AudioFX.click();
-      openHistoryEntry(h[Number(btn.dataset.idx)]);
-    };
-  });
+  $("history").querySelector(".history-row").onclick = () => {
+    AudioFX.click();
+    openHistoryEntry(latest);
+  };
 }
 
 function renderHistoryScreen() {
@@ -1118,7 +1119,7 @@ function bindEvents() {
   };
   $("muteBtn").onclick = () => {
     const m = AudioFX.toggle();
-    $("muteBtn").textContent = m ? "🔇" : "🔊";
+    $("muteBtn").innerHTML = m ? ICON_VOL_OFF : ICON_VOL_ON;
     $("muteBtn").setAttribute("aria-label", m ? "Nyalakan suara" : "Matikan suara");
   };
   $("saveBtn").onclick = () => {
@@ -1167,7 +1168,7 @@ function init() {
   });
 
   if (AudioFX.muted) {
-    $("muteBtn").textContent = "🔇";
+    $("muteBtn").innerHTML = ICON_VOL_OFF;
     $("muteBtn").setAttribute("aria-label", "Nyalakan suara");
   }
 
