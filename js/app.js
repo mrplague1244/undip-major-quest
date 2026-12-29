@@ -240,17 +240,19 @@ function renderCatalogGrid() {
       </div>
       <div class="catalog-grid">
         ${g.items.map(({ major: m, matchPercent, facShort }) => {
-          const pctClass = matchPercent >= 85 ? "major-pct high" : "major-pct";
+          const v = matchPercent !== null ? verdictLabel(matchPercent) : null;
+          const pctClass = v ? `major-pct ${v.cls}` : "major-pct";
+          const cardClass = v && v.cls === "v-high" ? "major-card match-high" : "major-card";
           const tags = [`<span>📍 ${escapeHtml(m.campus)}</span>`];
           if (m.degree === "D4") tags.push(`<span class="tag-d4">🛠️ D4 Terapan</span>`);
           if (m.hasIUP) tags.push(`<span class="tag-iup">🌏 IUP</span>`);
           if (m.psdku?.length) tags.push(`<span class="tag-psdku">🏛 PSDKU</span>`);
           const uktShort = formatUktRangeShort(m.id);
           return `
-            <button type="button" class="major-card" data-id="${escapeHtml(m.id)}" data-pct="${matchPercent ?? ""}">
+            <button type="button" class="${cardClass}" data-id="${escapeHtml(m.id)}" data-pct="${matchPercent ?? ""}">
               <div class="major-card-top">
                 <span class="major-fac">${escapeHtml(facShort)}</span>
-                ${matchPercent !== null ? `<span class="${pctClass}">${matchPercent}%</span>` : ""}
+                ${matchPercent !== null ? `<span class="${pctClass}" title="${escapeHtml(v.text)}">${matchPercent}%</span>` : ""}
               </div>
               <h3>${escapeHtml(m.name)}</h3>
               <p class="major-persona">${escapeHtml(m.personaTitle)}</p>
@@ -659,7 +661,9 @@ function displayResult(r, { celebrate = false, isPreview = false } = {}) {
           ? `Nyambung banget! Profil terakhirmu (${userLabels}) sejalan dengan fokus utama jurusan ini.${sharedNote}`
           : r.matchPercent >= 72
             ? `Profil terakhirmu menonjol di ${userLabels}, dan punya irisan yang cukup baik dengan fokus jurusan ini (${majorLabels}).${sharedNote}`
-            : `Profil terakhirmu paling kuat di ${userLabels}. Jurusan ini lebih fokus ke ${majorLabels}, cocok kalau kamu ingin eksplorasi arah baru.`;
+            : r.matchPercent >= 52
+              ? `Profil terakhirmu paling kuat di ${userLabels}. Jurusan ini lebih fokus ke ${majorLabels}, cocok kalau kamu ingin eksplorasi arah baru.`
+              : `Arah minat terakhirmu (${userLabels}) cukup berbeda dari fokus utama jurusan ini (${majorLabels}), tapi tetap menarik untuk dibandingkan.`;
         pmBox.innerHTML = `
           <div class="pm-head">
             <h4>🎯 Kecocokan dengan profilmu</h4>
@@ -1025,7 +1029,8 @@ function populateDreamSelect(excludeId) {
 function verdictLabel(pct) {
   if (pct >= 85) return { text: "Cocok Banget!", cls: "v-high" };
   if (pct >= 72) return { text: "Cukup Nyambung", cls: "v-mid" };
-  return { text: "Eksploratif", cls: "v-low" };
+  if (pct >= 52) return { text: "Eksploratif", cls: "v-exp" };
+  return { text: "Beda Arah", cls: "v-low" };
 }
 
 function renderDreamMatch(majorId) {
