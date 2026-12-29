@@ -9,8 +9,10 @@ import {
   centeredCosine,
   compareMajors,
   matchMajor,
+  scoreToPercent,
   getTrackChecklist,
-  TRAIT_EXPOSURE
+  TRAIT_EXPOSURE,
+  TRAIT_STATS
 } from "../js/engine.js";
 import { getMajorTrackInsights } from "../js/data/trackInsights.js";
 import { TUITION_2026 } from "../js/data/tuition.js";
@@ -50,14 +52,17 @@ for (const m of MAJORS) {
   }
 }
 
-// 2. Check near-identical trait vectors between majors
+// 2. Check near-identical trait vectors between majors (cosine & Pearson)
 for (let i = 0; i < MAJORS.length; i++) {
   for (let j = i + 1; j < MAJORS.length; j++) {
     const sim = cosine(MAJORS[i].traits, MAJORS[j].traits);
+    const pearson = centeredCosine(MAJORS[i].traits, MAJORS[j].traits);
     if (sim >= 0.999) {
       errors.push(`Identical trait vectors: ${MAJORS[i].id} & ${MAJORS[j].id} (${sim.toFixed(4)})`);
-    } else if (sim >= 0.97) {
-      warnings.push(`Very similar vectors (${sim.toFixed(3)}): ${MAJORS[i].id} & ${MAJORS[j].id}`);
+    } else if (pearson >= 0.94) {
+      errors.push(`Near-duplicate Pearson (${pearson.toFixed(3)}): ${MAJORS[i].id} & ${MAJORS[j].id}`);
+    } else if (pearson >= 0.90) {
+      warnings.push(`Similar Pearson (${pearson.toFixed(3)}): ${MAJORS[i].id} & ${MAJORS[j].id}`);
     }
   }
 }
@@ -156,7 +161,50 @@ if (!shared || shared.top.id !== "informatika") errors.push("buildResultFromId f
 
 // Test dream-major match, head-to-head comparison, and track checklists
 const dream = matchMajor(shared.userVector, "teknik_komputer");
-if (!dream || dream.matchPercent < 52 || dream.matchPercent > 98) errors.push("matchMajor returned invalid score");
+if (!dream || dream.matchPercent < 35 || dream.matchPercent > 98) errors.push("matchMajor returned invalid score");
+
+// Verify neutral expected profile has zero Z-score correlation bias
+const neutralRes = toRankedMajors(TRAIT_STATS.mean, { useNormalized: true, seed: "neutral" });
+if (Math.abs(neutralRes.ranked[0].rawCorr) > 0.001) {
+  errors.push(`Neutral profile bias detected: rawCorr=${neutralRes.ranked[0].rawCorr.toFixed(4)} (${neutralRes.ranked[0].major.id})`);
+}
+
+// Verify expected trait balance ratio across question bank
+const meanVals = TRAIT_ORDER.map(k => TRAIT_STATS.mean[k]);
+const meanRatio = Math.max(...meanVals) / Math.max(0.01, Math.min(...meanVals));
+if (meanRatio > 1.35) {
+  errors.push(`Question bank trait expected-value imbalance too high: ${meanRatio.toFixed(2)}x`);
+}
+
+// Verify canonical scoreToPercent consistency between toRankedMajors and matchMajor
+const sampleVec = MAJORS[0].traits;
+const rankedTop = toRankedMajors(sampleVec, { useNormalized: true, seed: "cons" }).ranked[0];
+const directMatch = matchMajor(sampleVec, rankedTop.major.id);
+if (rankedTop.matchPercent !== directMatch.matchPercent) {
+  errors.push(`Score formula mismatch: toRankedMajors=${rankedTop.matchPercent} vs matchMajor=${directMatch.matchPercent}`);
+}
+if (scoreToPercent(0, 0) !== 52) {
+  errors.push(`scoreToPercent(0,0) expected 52, got ${scoreToPercent(0, 0)}`);
+}
+
+// Verify adaptive question does not mutate raw user traits (no double-counting)
+const engAd = new QuestEngine();
+engAd.begin({ scope: "all", track: "SNBP" });
+for (let s = 0; s < QUESTIONS.length; s++) {
+  engAd.answer(engAd.current().options[0]);
+}
+const traitsBeforeAd = { ...engAd.state.traits };
+const adQ = engAd.current();
+if (!adQ || !adQ.isAdaptive) {
+  errors.push("Expected adaptive clarification question after base questions");
+} else {
+  engAd.answer(adQ.options[0]);
+  for (const k of TRAIT_ORDER) {
+    if (engAd.state.traits[k] !== traitsBeforeAd[k]) {
+      errors.push(`Adaptive question mutated raw trait ${k}`);
+    }
+  }
+}
 
 const cmp = compareMajors("informatika", "teknik_komputer", shared.userVector);
 if (!cmp || !cmp.traits.length || cmp.a.id !== "informatika" || cmp.b.id !== "teknik_komputer") {

@@ -540,7 +540,7 @@ function renderQuizResult() {
   }
 
   $("revealTitle").innerHTML = "Memindai <em>minatmu…</em>";
-  $("revealSub").textContent = `Menganalisis korelasi 11 dimensi minatmu terhadap ${MAJORS.length} prodi UNDIP.`;
+  $("revealSub").textContent = `Menganalisis korelasi 12 dimensi minatmu terhadap ${MAJORS.length} prodi UNDIP.`;
   show("reveal");
   clearTimeout(revealTimer);
   revealTimer = setTimeout(() => {
