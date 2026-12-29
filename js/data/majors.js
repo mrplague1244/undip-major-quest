@@ -41,7 +41,7 @@ const S1_MAJORS = [
     keyCourses: ["Hukum Pidana", "Hukum Perdata", "Hukum Tata Negara"],
     careerPaths: ["Advokat", "Jaksa", "Legal Counsel"],
     starterPack: ["KUHP penuh sticky note", "Latihan debat di kepala", "Kemeja rapi buat moot court", "Kopi dekat gedung FH"],
-    traits: { law: 5, people: 2, finance: 2 }
+    traits: { law: 5, culture: 3, finance: 2 }
   },
   {
     id: "sastra_indonesia",
@@ -56,7 +56,7 @@ const S1_MAJORS = [
     keyCourses: ["Teori Sastra", "Kritik Sastra", "Linguistik Indonesia"],
     careerPaths: ["Editor", "Penulis", "Peneliti Sastra"],
     starterPack: ["Buku catatan puisi", "Novel favorit belel", "Akun kurasi sastra", "Playlist buat nulis"],
-    traits: { people: 5, spatial: 1, law: 1 }
+    traits: { culture: 5, people: 3, law: 1 }
   },
   {
     id: "sastra_inggris",
@@ -71,7 +71,7 @@ const S1_MAJORS = [
     keyCourses: ["Introduction to Literary Studies", "English Linguistics", "Postcolonial Literature"],
     careerPaths: ["Editor Bahasa", "Content Writer", "Penerjemah"],
     starterPack: ["Kamus favorit", "Watchlist film bersubtitle", "Buku karya klasik", "Teman ngobrol bahasa Inggris"],
-    traits: { people: 5, biz: 2, law: 2, spatial: 1 }
+    traits: { culture: 5, people: 2, biz: 3, tech: 1 }
   },
   {
     id: "sejarah",
@@ -86,7 +86,7 @@ const S1_MAJORS = [
     keyCourses: ["Metode Sejarah", "Historiografi Indonesia", "Sejarah Maritim Indonesia"],
     careerPaths: ["Kurator Museum", "Arsiparis", "Peneliti Sejarah"],
     starterPack: ["Catatan linimasa", "Podcast sejarah", "Kunjungan museum", "Skill riset arsip"],
-    traits: { people: 5, science: 2, law: 2 }
+    traits: { culture: 5, science: 3, law: 2 }
   },
   {
     id: "ilmu_perpustakaan",
@@ -101,7 +101,7 @@ const S1_MAJORS = [
     keyCourses: ["Pengatalogan Deskriptif", "Manajemen Perpustakaan", "Sistem Temu Kembali Informasi"],
     careerPaths: ["Pustakawan", "Arsiparis Digital", "Information Specialist"],
     starterPack: ["Rak buku digital", "Aplikasi manajemen referensi", "Label dan kategori ala kamu", "Mata jeli nyari sumber valid"],
-    traits: { people: 3, tech: 3, finance: 2, law: 1 }
+    traits: { culture: 4, tech: 3, finance: 2, applied: 1 }
   },
   {
     id: "antropologi_sosial",
@@ -116,7 +116,7 @@ const S1_MAJORS = [
     keyCourses: ["Teori Antropologi", "Metode Etnografi", "Antropologi Ekonomi"],
     careerPaths: ["Peneliti Sosial", "Community Development Officer", "Antropolog Terapan"],
     starterPack: ["Buku catatan lapangan", "Kamera buat dokumentasi", "Playlist perjalanan", "Skill ngobrol sama siapa aja"],
-    traits: { people: 5, nature: 2, science: 1 }
+    traits: { culture: 4, people: 4, nature: 2, science: 1 }
   },
   {
     id: "bahasa_jepang",
@@ -131,7 +131,7 @@ const S1_MAJORS = [
     keyCourses: ["Tata Bahasa Jepang", "Percakapan Bahasa Jepang", "Masyarakat dan Budaya Jepang"],
     careerPaths: ["Penerjemah Jepang", "Staf Hubungan Internasional", "Spesialis Konten Jepang"],
     starterPack: ["Aplikasi hafalan kanji", "Drama dan anime tanpa subtitle", "Kamus Jepang-Indonesia", "Teman latihan ngobrol"],
-    traits: { people: 5, biz: 1, spatial: 2, tech: 1 }
+    traits: { culture: 5, biz: 2, spatial: 2, applied: 1 }
   },
   {
     id: "administrasi_publik",
@@ -147,7 +147,7 @@ const S1_MAJORS = [
     keyCourses: ["Analisis Kebijakan Publik", "Manajemen Pelayanan Publik", "Keuangan Negara"],
     careerPaths: ["Analis Kebijakan", "Perencana Program Pemerintah", "Manajer Pelayanan Publik"],
     starterPack: ["Catatan kebijakan", "Kepo isu daerah", "Skill nulis laporan", "Sabar ekstra buat birokrasi"],
-    traits: { law: 5, biz: 2, finance: 2, people: 1 }
+    traits: { law: 5, biz: 2, finance: 2, applied: 1 }
   },
   {
     id: "administrasi_bisnis",
@@ -162,7 +162,7 @@ const S1_MAJORS = [
     keyCourses: ["Manajemen Pemasaran", "Perilaku Organisasi", "Komunikasi Bisnis"],
     careerPaths: ["Business Development Associate", "Marketing Strategist", "Konsultan Bisnis"],
     starterPack: ["Template SOP", "Spreadsheet operasional", "Skill komunikasi jelas", "Mindset problem solver"],
-    traits: { biz: 5, people: 3, law: 2 }
+    traits: { biz: 5, people: 3, law: 2, applied: 1 }
   },
   {
     id: "ilmu_pemerintahan",
@@ -177,7 +177,7 @@ const S1_MAJORS = [
     keyCourses: ["Teori Politik", "Pemerintahan Daerah", "Demokrasi dan Pemilu"],
     careerPaths: ["Analis Politik", "Staf Pemerintahan", "Peneliti Demokrasi"],
     starterPack: ["Berita politik tiap pagi", "Catatan analisis kebijakan", "Skill public speaking", "Jaringan organisasi"],
-    traits: { law: 5, people: 3, biz: 2, finance: 1 }
+    traits: { law: 5, people: 4, biz: 2 }
   },
   {
     id: "ilmu_komunikasi",
@@ -192,7 +192,7 @@ const S1_MAJORS = [
     keyCourses: ["Teori Komunikasi", "Jurnalistik", "Komunikasi Strategis"],
     careerPaths: ["Public Relations Officer", "Jurnalis", "Social Media Strategist"],
     starterPack: ["Kamera atau HP andalan", "Software editing", "Akun portofolio konten", "Ide kampanye receh tapi cerdas"],
-    traits: { people: 5, biz: 3, tech: 3, spatial: 1 }
+    traits: { people: 5, biz: 3, tech: 2, culture: 2, applied: 1 }
   },
   {
     id: "hubungan_internasional",
@@ -207,7 +207,7 @@ const S1_MAJORS = [
     keyCourses: ["Diplomasi & Negosiasi", "Politik Internasional", "Ekonomi Politik Global"],
     careerPaths: ["Diplomat / Kemenlu", "Analis Risiko Global", "Spesialis Organisasi Internasional"],
     starterPack: ["Berita internasional harian", "Simulasi sidang PBB (MUN)", "Bahasa asing mantap", "Peta dunia di dinding"],
-    traits: { law: 4, people: 5, biz: 2, tech: 1 }
+    traits: { law: 3, people: 4, culture: 4, biz: 2 }
   },
   {
     id: "psikologi",
@@ -222,7 +222,7 @@ const S1_MAJORS = [
     keyCourses: ["Psikologi Perkembangan", "Psikologi Sosial", "Psikometri"],
     careerPaths: ["HR Specialist", "Peneliti Perilaku", "Asisten Psikolog"],
     starterPack: ["Buku catatan observasi", "Jurnal refleksi", "Skill mendengar aktif", "Kopi dan banyak teman curhat"],
-    traits: { people: 5, health: 4, science: 2 }
+    traits: { people: 5, science: 4, health: 3 }
   },
 
   // ===== EKONOMIKA & BISNIS =====
@@ -239,7 +239,7 @@ const S1_MAJORS = [
     keyCourses: ["Manajemen Pemasaran", "Manajemen Keuangan", "Manajemen SDM"],
     careerPaths: ["Brand Manager", "Analis Keuangan", "Konsultan Manajemen"],
     starterPack: ["Spreadsheet target mingguan", "Planner warna-warni", "Studi kasus sambil makan siang", "Skill pitching ke siapa aja"],
-    traits: { biz: 5, finance: 3, people: 3 }
+    traits: { biz: 5, finance: 3, people: 3, applied: 1 }
   },
   {
     id: "akuntansi",
@@ -254,7 +254,7 @@ const S1_MAJORS = [
     keyCourses: ["Akuntansi Keuangan", "Pengauditan", "Sistem Informasi Akuntansi"],
     careerPaths: ["Auditor", "Akuntan Manajemen", "Konsultan Pajak"],
     starterPack: ["Kalkulator andalan", "Stabilo buat jurnal", "Excel yang super rapi", "Mental kuat pas masa closing"],
-    traits: { finance: 5, biz: 3, law: 2 }
+    traits: { finance: 5, biz: 3, law: 2, applied: 1 }
   },
   {
     id: "ekonomi",
@@ -269,7 +269,7 @@ const S1_MAJORS = [
     keyCourses: ["Mikroekonomika", "Makroekonomika", "Ekonometrika"],
     careerPaths: ["Analis Ekonomi", "Peneliti Kebijakan", "Analis Risiko"],
     starterPack: ["Grafik ekonomi tersimpan", "Berita pasar tiap pagi", "Kalkulator statistik", "Obrolan inflasi di kantin"],
-    traits: { finance: 5, law: 3, science: 2, biz: 1 }
+    traits: { finance: 5, science: 3, law: 3 }
   },
   {
     id: "ekonomi_islam",
@@ -284,7 +284,7 @@ const S1_MAJORS = [
     keyCourses: ["Fikih Muamalah", "Ekonomi Mikro Islam", "Perbankan Syariah"],
     careerPaths: ["Analis Perbankan Syariah", "Peneliti Ekonomi Islam", "Perencana Keuangan Syariah"],
     starterPack: ["Catatan akad muamalah", "Aplikasi finansial syariah", "Diskusi etika bisnis", "Jadwal seminar ekonomi"],
-    traits: { finance: 4, law: 4, biz: 3, people: 2 }
+    traits: { finance: 4, law: 4, culture: 2, biz: 2 }
   },
   {
     id: "bisnis_digital",
@@ -299,7 +299,7 @@ const S1_MAJORS = [
     keyCourses: ["Digital Marketing & Growth", "E-Commerce & Fintech", "Business Data Analytics"],
     careerPaths: ["Product Manager", "Digital Strategist", "Startup Founder"],
     starterPack: ["Laptop + wifi stabil", "Akun marketplace uji coba", "Dashboard analitik", "Notes ide bisnis tengah malam"],
-    traits: { biz: 5, tech: 4, finance: 2, people: 2 }
+    traits: { biz: 5, tech: 4, finance: 2, spatial: 1 }
   },
 
   // ===== REKAYASA, TEKNOLOGI & SAINS =====
@@ -316,7 +316,7 @@ const S1_MAJORS = [
     keyCourses: ["Mekanika Bahan", "Struktur Beton", "Teknik Pondasi"],
     careerPaths: ["Structural Engineer", "Site Engineer", "Konsultan Transportasi"],
     starterPack: ["Helm proyek", "Kalkulator teknik", "AutoCAD lancar", "Sepatu tahan lumpur"],
-    traits: { build: 5, spatial: 3, finance: 1, science: 1 }
+    traits: { build: 5, spatial: 4, finance: 2, applied: 1 }
   },
   {
     id: "arsitektur",
@@ -331,7 +331,7 @@ const S1_MAJORS = [
     keyCourses: ["Studio Perancangan Arsitektur", "Teknologi Bangunan", "Sejarah dan Teori Arsitektur"],
     careerPaths: ["Arsitek", "Desainer Interior", "Urban Design Assistant"],
     starterPack: ["Pensil dan sketchbook", "Software 3D", "Kafein banyak", "Moodboard ruang impian"],
-    traits: { spatial: 5, people: 3, build: 2 }
+    traits: { spatial: 5, culture: 3, build: 2, applied: 2 }
   },
   {
     id: "teknik_kimia",
@@ -346,7 +346,7 @@ const S1_MAJORS = [
     keyCourses: ["Neraca Massa dan Energi", "Operasi Teknik Kimia", "Perancangan Pabrik Kimia"],
     careerPaths: ["Process Engineer", "Production Engineer", "Insinyur Keselamatan Proses"],
     starterPack: ["Jas lab bersih", "Tabel termodinamika", "Kalkulator saintifik", "Mental tahan laporan praktikum"],
-    traits: { build: 4, science: 5, finance: 1 }
+    traits: { build: 5, science: 5, finance: 2, applied: 1 }
   },
   {
     id: "pwk",
@@ -362,7 +362,7 @@ const S1_MAJORS = [
     keyCourses: ["Perencanaan Kota", "Sistem Transportasi", "Analisis Lokasi dan Pola Ruang"],
     careerPaths: ["Urban Planner", "Analis Transportasi", "Konsultan Tata Ruang"],
     starterPack: ["Peta dan GIS", "Survei lapangan", "Skill presentasi", "Kepekaan sama warga"],
-    traits: { spatial: 5, law: 3, nature: 2, people: 1 }
+    traits: { spatial: 5, law: 3, nature: 2, people: 2 }
   },
   {
     id: "teknik_mesin",
@@ -377,7 +377,7 @@ const S1_MAJORS = [
     keyCourses: ["Termodinamika", "Elemen Mesin", "Proses Manufaktur"],
     careerPaths: ["Mechanical Design Engineer", "Maintenance Engineer", "Insinyur Energi"],
     starterPack: ["Kunci pas set", "Software CAD", "Baju bengkel", "Rasa penasaran tinggi"],
-    traits: { build: 5, science: 3, tech: 1 }
+    traits: { build: 5, science: 3, applied: 2, tech: 1 }
   },
   {
     id: "teknik_elektro",
@@ -392,7 +392,7 @@ const S1_MAJORS = [
     keyCourses: ["Rangkaian Listrik", "Sistem Kendali", "Elektronika Daya"],
     careerPaths: ["Electrical Engineer", "Control System Engineer", "Power System Analyst"],
     starterPack: ["Multimeter", "Solder", "Simulasi rangkaian", "Sabar debugging"],
-    traits: { build: 4, tech: 4, science: 3 }
+    traits: { build: 5, science: 4, tech: 3 }
   },
   {
     id: "teknik_industri",
@@ -408,7 +408,7 @@ const S1_MAJORS = [
     keyCourses: ["Riset Operasi", "Perencanaan Produksi", "Ergonomi"],
     careerPaths: ["Industrial Engineer", "Supply Chain Analyst", "Quality Engineer"],
     starterPack: ["Stopwatch dan lembar proses", "Excel dan Python", "Skill presentasi", "Mata jeli lihat pemborosan"],
-    traits: { build: 4, biz: 4, finance: 3, tech: 1 }
+    traits: { build: 4, biz: 4, finance: 3, applied: 1 }
   },
   {
     id: "teknik_lingkungan",
@@ -423,7 +423,7 @@ const S1_MAJORS = [
     keyCourses: ["Pengolahan Air Minum", "Pengelolaan Limbah Padat", "Pengendalian Pencemaran Udara"],
     careerPaths: ["Environmental Engineer", "Konsultan AMDAL", "Water Treatment Engineer"],
     starterPack: ["Sampel air dan alat uji", "Tumbler pribadi", "Laporan AMDAL", "Semangat peduli bumi"],
-    traits: { nature: 5, build: 4, science: 2, law: 1 }
+    traits: { nature: 5, build: 4, law: 2, science: 1 }
   },
   {
     id: "teknik_perkapalan",
@@ -438,7 +438,7 @@ const S1_MAJORS = [
     keyCourses: ["Hidrostatika Kapal", "Konstruksi Kapal", "Tahanan dan Propulsi Kapal"],
     careerPaths: ["Naval Architect", "Marine Surveyor", "Ship Production Engineer"],
     starterPack: ["Gambar rancang kapal", "Software desain kapal", "Tahan angin laut", "Minat dunia maritim"],
-    traits: { build: 5, spatial: 3, nature: 2 }
+    traits: { build: 5, spatial: 3, nature: 3, applied: 1 }
   },
   {
     id: "teknik_geologi",
@@ -453,7 +453,7 @@ const S1_MAJORS = [
     keyCourses: ["Kristalografi dan Mineralogi", "Geologi Struktur", "Sedimentologi"],
     careerPaths: ["Geologist", "Geotechnical Consultant", "Eksplorasi Geothermal"],
     starterPack: ["Palu geologi", "Kompas geologi", "Sepatu lapangan", "Stamina kuat"],
-    traits: { nature: 5, science: 4, spatial: 3, build: 1 }
+    traits: { nature: 4, build: 3, spatial: 4, science: 2, applied: 1 }
   },
   {
     id: "teknik_geodesi",
@@ -468,7 +468,7 @@ const S1_MAJORS = [
     keyCourses: ["Survei Terestris", "Fotogrametri", "Sistem Informasi Geografis"],
     careerPaths: ["Surveyor", "GIS Analyst", "Remote Sensing Specialist"],
     starterPack: ["Total station dan GPS", "Software GIS", "Topi lapangan", "Ketelitian tinggi"],
-    traits: { spatial: 5, tech: 4, nature: 2 }
+    traits: { spatial: 5, tech: 4, nature: 2, finance: 1 }
   },
   {
     id: "teknik_komputer",
@@ -483,7 +483,7 @@ const S1_MAJORS = [
     keyCourses: ["Arsitektur Komputer", "Sistem Tertanam", "Jaringan Komputer"],
     careerPaths: ["Embedded Systems Engineer", "Network Engineer", "IoT Developer"],
     starterPack: ["Arduino atau ESP32", "Laptop kencang", "Skill debugging", "GitHub aktif"],
-    traits: { tech: 5, build: 4, science: 1 }
+    traits: { tech: 5, build: 3, science: 2, applied: 1 }
   },
   {
     id: "matematika",
@@ -498,7 +498,7 @@ const S1_MAJORS = [
     keyCourses: ["Aljabar Linear", "Analisis Real", "Persamaan Diferensial"],
     careerPaths: ["Mathematician", "Quantitative Analyst", "Aktuaris"],
     starterPack: ["Catatan pembuktian", "Software matematika", "Latihan soal tiap hari", "Teman diskusi sabar"],
-    traits: { science: 5, finance: 4, tech: 2 }
+    traits: { science: 5, finance: 3, spatial: 2 }
   },
   {
     id: "biologi",
@@ -513,7 +513,7 @@ const S1_MAJORS = [
     keyCourses: ["Genetika", "Ekologi", "Biologi Sel"],
     careerPaths: ["Biologist", "Analis Laboratorium", "Konservasionis"],
     starterPack: ["Mikroskop", "Buku catatan lapangan", "Jas lab", "Rasa ingin tahu liar"],
-    traits: { science: 5, nature: 4, health: 2 }
+    traits: { science: 5, nature: 5, health: 1 }
   },
   {
     id: "kimia",
@@ -528,7 +528,7 @@ const S1_MAJORS = [
     keyCourses: ["Kimia Analitik", "Kimia Organik", "Kimia Fisik"],
     careerPaths: ["Analis Kimia", "Research Chemist", "Quality Control Analyst"],
     starterPack: ["Jas lab dan goggle", "Tabel periodik", "Buku praktikum", "Ketelitian ekstra"],
-    traits: { science: 5, nature: 2, build: 1, health: 1 }
+    traits: { science: 5, health: 2, finance: 1, build: 1 }
   },
   {
     id: "fisika",
@@ -543,7 +543,7 @@ const S1_MAJORS = [
     keyCourses: ["Mekanika Klasik", "Elektromagnetika", "Fisika Kuantum"],
     careerPaths: ["Research Assistant", "Instrumentasi Engineer", "Data Scientist"],
     starterPack: ["Kalkulator saintifik", "Eksperimen sederhana", "Catatan rumus", "Rasa penasaran semesta"],
-    traits: { science: 5, build: 3, tech: 2 }
+    traits: { science: 5, tech: 3, build: 2, spatial: 1 }
   },
   {
     id: "statistika",
@@ -574,7 +574,7 @@ const S1_MAJORS = [
     keyCourses: ["Struktur Data & Algoritma", "Kecerdasan Buatan", "Rekayasa Perangkat Lunak"],
     careerPaths: ["Software Engineer", "AI / ML Engineer", "System Architect"],
     starterPack: ["Laptop andalan", "GitHub aktif", "Portofolio proyek", "Stack Overflow sebagai teman"],
-    traits: { tech: 5, science: 3, finance: 2 }
+    traits: { tech: 5, science: 2, finance: 2, spatial: 1 }
   },
   {
     id: "bioteknologi",
@@ -589,7 +589,7 @@ const S1_MAJORS = [
     keyCourses: ["Biologi Molekuler", "Rekayasa Genetika", "Bioproses"],
     careerPaths: ["Bioprocess Associate", "Molecular Lab Analyst", "Research Biotechnologist"],
     starterPack: ["Jas lab", "Jurnal riset", "Skill analisis data", "Sabar nunggu hasil kultur"],
-    traits: { science: 5, nature: 3, health: 3, build: 1 }
+    traits: { science: 5, tech: 3, health: 3, nature: 2 }
   },
 
   // ===== KESEHATAN, HAYATI & KEMARITIMAN =====
@@ -606,7 +606,7 @@ const S1_MAJORS = [
     keyCourses: ["Anatomi & Fisiologi Manusia", "Patologi Klinik", "Ilmu Penyakit Dalam"],
     careerPaths: ["Dokter Umum & Spesialis", "Peneliti Biomedis", "Konsultan Kesehatan"],
     starterPack: ["Stetoskop", "Atlas anatomi", "Kuat mental dan fisik", "Jadwal belajar ketat"],
-    traits: { health: 5, science: 4, people: 2 }
+    traits: { health: 5, science: 5, people: 2, applied: 1 }
   },
   {
     id: "ilmu_keperawatan",
@@ -621,7 +621,7 @@ const S1_MAJORS = [
     keyCourses: ["Keperawatan Dasar", "Keperawatan Medikal Bedah", "Keperawatan Keluarga"],
     careerPaths: ["Perawat Klinis", "Perawat Komunitas", "Clinical Research Nurse"],
     starterPack: ["Seragam rapi", "Catatan asuhan", "Empati ekstra", "Sepatu nyaman"],
-    traits: { health: 5, people: 5 }
+    traits: { health: 5, people: 5, applied: 2 }
   },
   {
     id: "ilmu_gizi",
@@ -636,7 +636,7 @@ const S1_MAJORS = [
     keyCourses: ["Ilmu Gizi Dasar", "Penilaian Status Gizi", "Dietetik Penyakit Infeksi"],
     careerPaths: ["Dietisien", "Nutrition Program Officer", "Peneliti Gizi"],
     starterPack: ["Tabel komposisi pangan", "Timbangan dapur", "Aplikasi diet", "Skill edukasi"],
-    traits: { health: 5, science: 3, people: 3, nature: 1 }
+    traits: { health: 5, nature: 3, people: 3, science: 2 }
   },
   {
     id: "farmasi",
@@ -651,7 +651,7 @@ const S1_MAJORS = [
     keyCourses: ["Kimia Farmasi", "Farmakologi", "Teknologi Sediaan Farmasi"],
     careerPaths: ["Apoteker (setelah profesi)", "Peneliti Formulasi", "Regulatory Affairs Associate"],
     starterPack: ["Jas lab", "Buku farmakologi", "Kalkulator dosis", "Ketelitian tinggi"],
-    traits: { health: 4, science: 5, finance: 1, law: 1 }
+    traits: { health: 4, science: 5, law: 2, biz: 1 }
   },
   {
     id: "kedokteran_gigi",
@@ -666,7 +666,7 @@ const S1_MAJORS = [
     keyCourses: ["Anatomi Gigi", "Ilmu Material Kedokteran Gigi", "Kedokteran Gigi Pencegahan"],
     careerPaths: ["Dokter Gigi (setelah profesi)", "Peneliti Biomaterial Dental", "Edukator Kesehatan Gigi"],
     starterPack: ["Peralatan praktikum", "Atlas anatomi gigi", "Tangan stabil", "Sabar tingkat tinggi"],
-    traits: { health: 5, spatial: 4, science: 2, people: 1 }
+    traits: { health: 5, spatial: 4, applied: 2, science: 2 }
   },
   {
     id: "kesehatan_masyarakat",
@@ -696,7 +696,7 @@ const S1_MAJORS = [
     keyCourses: ["Higiene Industri", "Keselamatan Kerja", "Manajemen Risiko K3"],
     careerPaths: ["Safety Officer", "Industrial Hygienist", "HSE Specialist"],
     starterPack: ["Helm dan APD", "Checklist inspeksi", "Mata jeli risiko", "Skill komunikasi tegas"],
-    traits: { health: 4, build: 4, law: 3 }
+    traits: { health: 4, build: 4, law: 3, applied: 2 }
   },
   {
     id: "peternakan",
@@ -711,7 +711,7 @@ const S1_MAJORS = [
     keyCourses: ["Nutrisi Ternak", "Genetika dan Pemuliaan Ternak", "Manajemen Produksi Ternak"],
     careerPaths: ["Animal Nutritionist", "Manajer Farm", "Penyuluh Peternakan"],
     starterPack: ["Sepatu boots", "Catatan ternak", "Skill manajemen", "Cinta hewan"],
-    traits: { nature: 5, health: 2, biz: 3, science: 1 }
+    traits: { nature: 5, health: 3, biz: 2, applied: 2 }
   },
   {
     id: "teknologi_pangan",
@@ -726,7 +726,7 @@ const S1_MAJORS = [
     keyCourses: ["Kimia Pangan", "Teknologi Pengolahan Pangan", "Mikrobiologi Pangan"],
     careerPaths: ["Food Product Developer", "Quality Assurance Specialist", "Food Safety Auditor"],
     starterPack: ["Jas lab", "Resep eksperimen", "Skill uji sensori", "Lidah kritis"],
-    traits: { science: 4, nature: 3, health: 3, biz: 2 }
+    traits: { science: 4, health: 3, biz: 3, build: 1 }
   },
   {
     id: "agroekoteknologi",
@@ -741,7 +741,7 @@ const S1_MAJORS = [
     keyCourses: ["Ilmu Tanah", "Budidaya Tanaman", "Pengendalian Hama Terpadu"],
     careerPaths: ["Agronomist", "Crop Protection Officer", "Peneliti Pertanian"],
     starterPack: ["Topi lapangan", "Sepatu kebun", "Catatan budidaya", "Minat pertanian"],
-    traits: { nature: 5, science: 3, build: 2 }
+    traits: { nature: 5, science: 3, spatial: 3, applied: 2, biz: 1 }
   },
   {
     id: "agribisnis",
@@ -757,7 +757,7 @@ const S1_MAJORS = [
     keyCourses: ["Ekonomi Produksi Pertanian", "Manajemen Agribisnis", "Pemasaran Hasil Pertanian"],
     careerPaths: ["Agribusiness Analyst", "Manajer Rantai Pasok", "Pendamping Wirausaha Tani"],
     starterPack: ["Analisis pasar", "Catatan keuangan usaha", "Jejaring petani", "Mindset wirausaha"],
-    traits: { biz: 5, nature: 4, finance: 2 }
+    traits: { biz: 5, nature: 4, finance: 3 }
   },
   {
     id: "manajemen_sumber_daya_perairan",
@@ -772,7 +772,7 @@ const S1_MAJORS = [
     keyCourses: ["Ekologi Perairan", "Pencemaran Perairan", "Pengelolaan Sumber Daya Perairan"],
     careerPaths: ["Aquatic Resource Manager", "Analis Kualitas Air", "Konservasi Perairan"],
     starterPack: ["Alat uji air", "Catatan lapangan", "Sepatu air", "Peduli lingkungan"],
-    traits: { nature: 5, law: 3, science: 2 }
+    traits: { nature: 5, law: 4, science: 2 }
   },
   {
     id: "akuakultur",
@@ -787,7 +787,7 @@ const S1_MAJORS = [
     keyCourses: ["Teknologi Produksi Akuakultur", "Nutrisi Ikan", "Penyakit Organisme Akuatik"],
     careerPaths: ["Aquaculture Technician", "Fish Nutritionist", "Manajer Hatchery"],
     starterPack: ["Log kualitas air", "Pakan dan catatan tebar", "Sepatu lapangan", "Sabar ngerawat"],
-    traits: { nature: 5, biz: 2, build: 2, science: 2 }
+    traits: { nature: 5, biz: 3, build: 2, health: 2 }
   },
   {
     id: "perikanan_tangkap",
@@ -802,7 +802,7 @@ const S1_MAJORS = [
     keyCourses: ["Teknologi Penangkapan Ikan", "Navigasi Kapal Perikanan", "Manajemen Operasi Penangkapan"],
     careerPaths: ["Fishing Gear Technologist", "Analis Perikanan", "Pengawas Operasi Kapal"],
     starterPack: ["Jaket pelampung", "Peta navigasi", "Mental tahan ombak", "Cinta laut"],
-    traits: { nature: 5, build: 3, biz: 2 }
+    traits: { nature: 5, build: 3, applied: 2, spatial: 2 }
   },
   {
     id: "ilmu_kelautan",
@@ -817,7 +817,7 @@ const S1_MAJORS = [
     keyCourses: ["Biologi Laut", "Ekologi Laut Tropis", "Konservasi Sumber Daya Laut"],
     careerPaths: ["Marine Ecologist", "Coastal Resource Officer", "Peneliti Kelautan"],
     starterPack: ["Alat snorkel atau selam", "Catatan lapangan", "Sunblock", "Peduli ekosistem laut"],
-    traits: { nature: 5, science: 3, health: 1, spatial: 1 }
+    traits: { nature: 5, science: 3, law: 2, spatial: 2, tech: 1 }
   },
   {
     id: "oseanografi",
@@ -832,7 +832,7 @@ const S1_MAJORS = [
     keyCourses: ["Oseanografi Fisika", "Gelombang Laut", "Pemodelan Oseanografi"],
     careerPaths: ["Ocean Data Analyst", "Coastal Modeler", "Analis Hidrografi"],
     starterPack: ["Data pengukuran laut", "Software analisis", "Catatan fisika", "Minat iklim laut"],
-    traits: { nature: 4, science: 5, tech: 3, finance: 1 }
+    traits: { nature: 4, science: 5, tech: 3, spatial: 2 }
   },
   {
     id: "teknologi_hasil_perikanan",
@@ -847,7 +847,7 @@ const S1_MAJORS = [
     keyCourses: ["Teknologi Pengolahan Hasil Perikanan", "Mikrobiologi Hasil Perikanan", "Pengendalian Mutu"],
     careerPaths: ["Seafood Product Developer", "Quality Control Analyst", "Cold Chain Specialist"],
     starterPack: ["Jas lab", "Resep olahan ikan", "Skill uji mutu", "Hidung tahan bau amis"],
-    traits: { nature: 4, science: 3, biz: 3, health: 2 }
+    traits: { nature: 3, science: 4, biz: 3, finance: 2, applied: 1 }
   }
 ];
 
@@ -882,7 +882,7 @@ const D4_MAJORS = [
     keyCourses: ["CAD/CAM Terapan", "Perancangan Elemen Mesin", "Teknologi Manufaktur"],
     careerPaths: ["Mechanical Designer", "Drafter & CAD Specialist", "Manufacturing Engineer"],
     starterPack: ["Jangka sorong digital", "Software SolidWorks/AutoCAD", "Wearpack bengkel", "Ketelitian milimeter"],
-    traits: { applied: 5, build: 5, spatial: 2, tech: 1 }
+    traits: { applied: 5, build: 5, spatial: 3 }
   },
   {
     id: "d4_tro",
@@ -897,7 +897,7 @@ const D4_MAJORS = [
     keyCourses: ["PLC & Otomasi Industri", "Robotika & Sensor", "Sistem Kendali Terapan"],
     careerPaths: ["Automation Engineer", "PLC Programmer", "Instrumentation Technician"],
     starterPack: ["Board mikrokontroler", "Multimeter digital", "Kabel jumper cadangan", "Laptop debugging"],
-    traits: { applied: 5, tech: 5, build: 3, science: 1 }
+    traits: { applied: 5, tech: 5, build: 2, science: 1 }
   },
   {
     id: "d4_trkp",
@@ -912,7 +912,7 @@ const D4_MAJORS = [
     keyCourses: ["Konstruksi Lambung Kapal", "Teknologi Pengelasan Maritim", "Manajemen Produksi Galangan"],
     careerPaths: ["Shipyard Production Engineer", "Welding Inspector", "Marine Surveyor"],
     starterPack: ["Sepatu safety", "Gambar lines plan", "Helm proyek galangan", "Tahan angin laut"],
-    traits: { applied: 5, build: 5, nature: 3, spatial: 1 }
+    traits: { applied: 5, build: 4, nature: 3, spatial: 1 }
   },
   {
     id: "d4_tli",
@@ -927,7 +927,7 @@ const D4_MAJORS = [
     keyCourses: ["Instalasi Listrik Industri", "Motor & Transformator", "Sistem Proteksi Tenaga"],
     careerPaths: ["Electrical Maintenance Engineer", "Power Panel Technician", "Supervisor Kelistrikan"],
     starterPack: ["Tang ampere", "Obeng isolasi set", "Sarung tangan safety", "Diagram single line"],
-    traits: { applied: 5, build: 5, tech: 2, health: 1 }
+    traits: { applied: 5, build: 5, tech: 3, finance: 1 }
   },
   // Departemen Sipil dan Perencanaan
   {
@@ -958,7 +958,7 @@ const D4_MAJORS = [
     keyCourses: ["Studio Desain Bangunan", "Estimasi Biaya Konstruksi (RAB)", "Pelaksanaan Proyek Sipil"],
     careerPaths: ["Site Supervisor", "Quantity Surveyor / Estimator", "Architectural Drafter"],
     starterPack: ["Tabung gambar", "Helm proyek putih", "Spreadsheet RAB", "Sepatu lapangan"],
-    traits: { applied: 5, spatial: 5, build: 4, law: 1 }
+    traits: { applied: 5, spatial: 5, build: 3, biz: 1 }
   },
   // Departemen Bisnis dan Keuangan
   {
@@ -974,7 +974,7 @@ const D4_MAJORS = [
     keyCourses: ["Praktikum Perpajakan & SPT", "Akuntansi Keuangan Terapan", "Audit & Software Akuntansi"],
     careerPaths: ["Tax Consultant / Specialist", "Accounting Officer", "Internal Auditor"],
     starterPack: ["Kalkulator desktop", "Excel & software pajak", "Stabilo warna-warni", "Kalender deadline SPT"],
-    traits: { applied: 5, finance: 5, law: 3 }
+    traits: { applied: 5, finance: 5, law: 3, tech: 1 }
   },
   {
     id: "d4_mal",
@@ -1005,7 +1005,7 @@ const D4_MAJORS = [
     keyCourses: ["Komunikasi Bisnis Bahasa Asing", "Penerjemahan & Interpreting", "Bahasa untuk Pariwisata & Media"],
     careerPaths: ["Penerjemah / Interpreter", "Corporate Liaison Officer", "Hospitality & Tourism Specialist"],
     starterPack: ["Kamus dwibahasa", "Podcast listening harian", "Kartu kosakata bisnis", "Keberanian ngobrol langsung"],
-    traits: { applied: 5, people: 5, law: 1, spatial: 1 }
+    traits: { applied: 5, culture: 5, people: 3, biz: 1 }
   },
   {
     id: "d4_ih",
@@ -1020,7 +1020,7 @@ const D4_MAJORS = [
     keyCourses: ["Public Relations & Event Management", "Produksi Konten Digital", "Manajemen Informasi & Arsip"],
     careerPaths: ["Public Relations Officer", "Event Organizer / Coordinator", "Social Media & Content Specialist"],
     starterPack: ["Mic clip-on & kamera HP", "Rundown event rapi", "Portfolio konten digital", "Skill MC & negosiasi"],
-    traits: { applied: 5, people: 4, biz: 4, tech: 2 }
+    traits: { applied: 5, people: 5, biz: 3, tech: 2 }
   }
 ];
 

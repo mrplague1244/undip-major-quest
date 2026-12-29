@@ -73,11 +73,19 @@ export const TRAITS = {
   },
   people: {
     id: "people",
-    label: "Komunikasi, Budaya & Manusia",
-    short: "Humaniora",
+    label: "Komunikasi, Media & Sosial",
+    short: "Sosial",
     icon: "💬",
     color: "#f472b6",
-    desc: "Suka cerita, bahasa, perilaku manusia, budaya, dan merangkai pesan."
+    desc: "Suka berkomunikasi, memahami perilaku manusia, membangun relasi, dan berdampak pada masyarakat."
+  },
+  culture: {
+    id: "culture",
+    label: "Bahasa, Sastra & Budaya",
+    short: "Budaya",
+    icon: "📚",
+    color: "#c084fc",
+    desc: "Tertarik bahasa asing/lokal, karya tulis, sejarah, arsip, serta keberagaman budaya manusia."
   },
   applied: {
     id: "applied",

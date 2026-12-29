@@ -328,7 +328,7 @@ export function drawShareCard(result, nickname, track, assets = {}, options = {}
 
   x.fillStyle = "#cbd5e1";
   x.font = "500 23px 'Plus Jakarta Sans',system-ui,sans-serif";
-  x.fillText("18+ skenario adaptif untuk 65 prodi S1 & D4.", textX, bandY + 188, 628);
+  x.fillText("20+ skenario adaptif untuk 65 prodi S1 & D4.", textX, bandY + 188, 628);
 
   x.fillStyle = "#fde68a";
   x.font = "700 24px 'Plus Jakarta Sans',system-ui,sans-serif";
